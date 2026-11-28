@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KHUSHI DS · Neural Interface</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#080204"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark;--bg:#080204;--bg2:#2a060d;--rgb:255,42,69;--pnr:30,6,10;--tr:#3a1015;--pn:rgba(var(--pnr),.72);--bd:rgba(var(--rgb),.35);--ac:#ff2a45;--gd:#e8a24a;--tx:#f5e6e8;--mu:#a47c80}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%);color:var(--tx);font-family:"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow-x:hidden}
+.app{min-height:100%;display:grid;grid-template-columns:290px 1fr 290px;grid-template-rows:auto 1fr auto auto;gap:10px;padding:10px;grid-template-areas:"top top top" "con con con" "L C R" "api api api"}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.18em}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:12px 14px;backdrop-filter:blur(6px);box-shadow:inset 0 0 18px rgba(var(--rgb),.08)}
+.pn h3{font-size:11px;color:var(--ac);margin-bottom:10px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.22em}
+.top{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 14px var(--ac);display:grid;place-items:center}
+.logo i{width:16px;height:16px;border-radius:50%;background:var(--ac);box-shadow:0 0 12px var(--ac)}
+.top b{font-size:20px;letter-spacing:.2em}.top small{display:block;font-size:9px;color:var(--mu)}
+.tag{font-size:10px;border:1px solid var(--bd);border-radius:4px;padding:3px 8px;color:var(--gd)}
+.clk{margin:0 auto;text-align:center}.clk b{font-size:26px;color:var(--ac);font-family:ui-monospace,monospace;text-shadow:0 0 12px var(--ac)}
+.clk small{font-size:11px;color:var(--tx)}
+.stat{border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:12px}
+#upd{background:rgba(var(--rgb),.25);color:var(--tx);cursor:pointer;animation:bl 1.2s infinite}
+.L{grid-area:L;display:flex;flex-direction:column;gap:10px}.R{grid-area:R;display:flex;flex-direction:column;gap:10px}
+.C{grid-area:C;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:380px}
+.con{grid-area:con}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs span{font-size:10px;padding:5px 10px;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer}.tabs .on{background:var(--ac);color:#fff}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{position:relative;text-align:center}.g svg{width:100%;max-width:110px;transform:rotate(-90deg)}
+.g .v{position:absolute;inset:0;display:grid;place-content:center;font-weight:700;font-size:17px}.g .v small{font-size:9px;color:var(--mu);font-weight:400}
+.row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0}.row span:last-child{color:var(--ac);font-weight:600}
+.mis{font-size:12px;color:var(--mu);max-height:90px;overflow:auto}.mis div{display:flex;justify-content:space-between;padding:2px 0;color:var(--tx)}.mis button{background:none;border:0;color:var(--ac)}
+.stage{position:relative;width:min(440px,92vw);aspect-ratio:1;cursor:pointer}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring{position:absolute;inset:4%;border:2px dashed rgba(var(--rgb),.7);border-radius:50%;animation:sp 40s linear infinite}
+.ring.b{inset:12%;border:2px solid rgba(var(--rgb),.25);animation-direction:reverse;animation-duration:25s}
+.ell{position:absolute;inset:26% 2%;border:2px solid var(--ac);border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 18px var(--ac),inset 0 0 18px var(--ac);opacity:.8}
+@keyframes sp{to{transform:rotate(360deg)}}
+.name{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.name b{font-size:clamp(30px,6vw,46px);letter-spacing:.16em;text-shadow:0 0 18px #000}.name small{font-size:10px;letter-spacing:.3em}
+.on-pill{margin-top:6px;border:1px solid var(--ac);border-radius:99px;padding:8px 40px;color:var(--ac);font-size:13px;box-shadow:0 0 14px rgba(var(--rgb),.4)}
+.speak .ell{animation:pu .6s infinite alternate}.listen .ell{border-color:#ff2a45;box-shadow:0 0 22px #ff2a45}
+@keyframes pu{to{box-shadow:0 0 40px var(--ac),inset 0 0 30px var(--ac)}}
+#log{height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:14px;margin-bottom:8px}
+#log div{padding:6px 10px;border-left:2px solid var(--ac);background:rgba(var(--rgb),.06)}#log .u{border-color:var(--gd);color:var(--gd)}
+.in{display:flex;gap:8px}.in input{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid var(--bd);color:var(--tx);padding:12px;border-radius:4px;font-size:16px;outline:none}
+.in button{width:46px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);border-radius:4px;font-size:16px}
+.in button.send{background:var(--ac);border-color:var(--ac)}.in button.on{background:var(--ac)}
+#cam{display:none;width:100%;border-radius:4px;margin-top:8px;max-height:120px;object-fit:cover}
+#wake{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;z-index:9}
+#wake .logo{width:84px;height:84px;margin-bottom:6px}#wake .logo i{width:30px;height:30px}
+#wake input{width:min(280px,80vw);background:rgba(0,0,0,.5);border:1px solid var(--bd);color:var(--tx);padding:12px 16px;border-radius:99px;text-align:center;font-size:16px;letter-spacing:.2em;outline:none}
+#wake button{padding:14px 30px;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);border-radius:99px;font-size:16px;letter-spacing:.2em;box-shadow:0 0 20px rgba(var(--rgb),.4)}
+.api{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px}.api div{border:1px solid var(--bd);border-radius:4px;padding:8px}.api label{font-size:10px;color:var(--gd);display:block;margin-bottom:4px;letter-spacing:.1em}.api input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--bd);color:var(--tx);padding:8px;border-radius:3px;font-size:13px}.api small{font-size:10px;color:var(--mu);display:block;margin-top:3px}.abt{margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--gd)}.abt button{padding:8px 16px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}.api2{grid-area:api}.vs select,.vs input[type=range]{width:100%;margin:4px 0 8px;background:rgba(0,0,0,.4);color:var(--tx);border:1px solid var(--bd);border-radius:3px;padding:6px;font-size:13px}.fv{display:grid;gap:5px;margin-bottom:10px}.fv button{text-align:left;font-size:12px;padding:7px 9px}.vs label{font-size:10px;color:var(--gd)}.vs button{padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}#map{display:none;width:100%;height:150px;border:1px solid var(--bd);border-radius:4px;margin-top:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-left:6px;vertical-align:middle}
+.dot.ok{background:#2f6;box-shadow:0 0 6px #2f6;animation:bl 1s infinite}.dot.bad{background:#f33}
+@keyframes bl{50%{opacity:.35}}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.apps button{position:relative;background:rgba(var(--rgb),.08);border:1px solid var(--bd);color:var(--tx);border-radius:4px;padding:10px 2px;font-size:11px;cursor:pointer}
+.apps button b{display:block;font-size:20px;margin-bottom:3px;font-weight:400}
+.apps button b svg{width:28px;height:28px;display:block;margin:0 auto}
+.apps button i{position:absolute;top:1px;right:4px;font-style:normal;color:var(--ac);font-size:11px}
+.ms{margin-bottom:10px}.mh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gd);margin-bottom:6px}
+.madd{border:1px solid var(--ac);border-radius:4px;padding:3px 10px;color:var(--tx);cursor:pointer;font-size:11px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mi{position:relative}.mi.a{grid-column:1/-1}
+.mi img,.mi video{width:100%;height:76px;object-fit:cover;border-radius:3px;display:block}.mi audio{width:100%;height:32px}.mi small{display:block;font-size:10px;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mi button{position:absolute;top:0;right:0;background:rgba(0,0,0,.65);border:0;color:var(--ac);font-size:12px;padding:2px 6px;border-radius:0 3px 0 3px}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-areas:"top" "C" "con" "L" "R" "api"}.clk{order:5;width:100%}.C{min-height:0}}
+</style></head><body>
+<div id="wake"><div class="logo"><i></i></div><b class="mono" style="font-size:30px">KHUSHI DS</b><span style="color:var(--mu)">Neural Interface v8.9.9</span><input id="pw" type="password" placeholder="PASSWORD" autocomplete="off"><button id="go" class="mono">LOGIN</button><small id="pe" style="color:#ff6b6b;min-height:14px"></small></div>
+<div style="display:none"><u id="uV"></u><u id="uC"></u><u id="uE"></u><span id="mV"></span><span id="mC"></span><span id="mM"></span></div>
+<div class="app" id="app">
+<div class="top pn">
+<div class="logo"><i></i></div><div><b>KHUSHI DS</b><small class="mono">NEURAL INTERFACE</small></div><span class="tag">v8.9.9 PRO</span>
+<div class="clk"><b id="ck">--:--:--</b><br><small id="dt"></small></div>
+<button id="upd" class="stat mono" style="display:none"></button><span class="stat mono" id="stt">● ONLINE</span><span class="stat" id="mode">Chat mode</span>
+</div>
+<div class="L">
+<div class="pn"><h3>// SYSTEM OVERVIEW</h3><small style="color:var(--mu)">All Systems <span style="color:var(--ac)">Operational</span></small>
+<div class="mono" style="font-size:10px;margin-top:10px">ACTIVE PERSONA ▸</div>
+<div class="tabs"><span class="on" id="pK">KHUSHI</span><span id="pV">VENOM</span></div></div>
+<div class="pn"><h3>SYSTEM VITALS</h3><div class="g4" id="vit"></div></div>
+<div class="pn"><h3>MEMORY USAGE</h3><div class="row"><span>SENT</span><span id="snt">0 KB</span></div><div class="row"><span>RECEIVED</span><span id="rcv">0 KB</span></div></div>
+<div class="vs" style="display:none"><div id="fv" class="fv"></div><select id="vsel"></select><input id="vp" type="range" min=".4" max="2" step=".05" value="1.25"><input id="vr" type="range" min=".6" max="1.6" step=".05" value=".95"><button id="vtest">PREVIEW</button></div>
+</div>
+<div class="C" id="C">
+<div class="stage"><div class="ring"></div><div class="ring b"></div><canvas id="cv"></canvas><div class="ell"></div>
+<div class="name"><b id="pn">KHUSHI</b><small class="mono">NEURAL CORE</small></div></div>
+<div class="on-pill mono">SYSTEM ONLINE</div>
+<small class="mono" style="margin-top:10px;font-size:10px">POWERED BY KHUSHI AI</small>
+</div>
+<div class="R">
+<div class="pn"><h3>MISSIONS · MEMORY DIARY <span id="mc"></span></h3><div class="mis" id="mis"></div>
+<div class="in" style="margin-top:8px"><input id="mi" placeholder="Apna kaam yahan likho…" autocomplete="off"><button id="ma" class="send">+</button></div>
+<iframe id="map"></iframe><video id="cam" autoplay playsinline muted></video></div>
+<div class="pn"><h3>SYSTEM MONITOR</h3>
+<div class="row"><span>TEMPERATURE</span><span id="m1">33°C</span></div>
+<div class="row"><span>POWER USAGE</span><span id="m3">64W</span></div><div class="row"><span>AI LOAD</span><span id="m4">26%</span></div>
+<div class="row"><span>DATA SPEED</span><span id="m5">--</span></div></div>
+<div class="pn"><h3>APPS</h3><div class="apps" id="apps"></div></div>
+<div class="pn"><h3>MEDIA FOLDER</h3><div id="media"></div></div>
+</div>
+<div class="con pn"><h3>KHUSHI CONSOLE</h3><div id="log"></div>
+<div class="in"><button id="bm" title="Memory">🧠</button><button id="bc" title="Camera">📷</button><input id="in" placeholder="Type your command… ya bolo Khushi se" autocomplete="off"><button id="bv" title="Mic">🎤</button><button id="bs" class="send">➤</button></div></div><div class="pn api2"><h3>API KEYS · yahan apni key dalo</h3><div class="api">
+<div><label class="mono">CHATGPT · OPENAI <i class="dot" id="d_openai"></i></label><input id="k_openai" type="password" placeholder="openai key" autocomplete="off"><small>Yahan OpenAI ki key dalo</small></div>
+<div><label class="mono">MAP API 🗺 <i class="dot" id="d_map"></i></label><input id="k_map" type="password" placeholder="map key" autocomplete="off"><small>Yahan Google Maps ki key dalo</small></div>
+<div><label class="mono">WORLD NEWS 🌍 <i class="dot" id="d_gnews"></i></label><input id="k_gnews" type="password" placeholder="gnews key" autocomplete="off"><small>Yahan GNews.io ki key dalo</small></div>
+<div><label class="mono">INDIA NEWS 🇮🇳 <i class="dot" id="d_inews"></i></label><input id="k_inews" type="password" placeholder="inews key" autocomplete="off"><small>Yahan GNews.io ki key dalo (India ki khabrein)</small></div>
+<div><label class="mono">WEATHER ⛅ <i class="dot" id="d_weather"></i></label><input id="k_weather" type="password" placeholder="weather key" autocomplete="off"><small>Yahan OpenWeather ki key dalo</small></div>
+<div><label class="mono">AUTO DETECT 1 🔍 <i class="dot" id="d_auto"></i></label><input id="k_auto" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key (Gemini / ChatGPT / Claude / Groq), app khud pehchan lega</small></div>
+<div><label class="mono">AUTO DETECT 2 🔍 <i class="dot" id="d_auto2"></i></label><input id="k_auto2" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key, app khud pehchan lega</small></div>
+<div><label class="mono">AUTO DETECT 3 🔍 <i class="dot" id="d_auto3"></i></label><input id="k_auto3" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key, app khud pehchan lega</small></div>
+</div><h3 style="margin:12px 0 8px">VOICE API · do voice</h3><div class="api"><div><label class="mono">🎙 KHUSHI VOICE <i class="dot" id="d_vk_khushi"></i></label><input id="k_vk_khushi" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_khushi" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Khushi ki voice ki API key aur Voice ID dalo</small></div><div><label class="mono">🎙 VENOM VOICE <i class="dot" id="d_vk_venom"></i></label><input id="k_vk_venom" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_venom" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Venom ki voice ki API key aur Voice ID dalo</small></div></div><div class="abt"><button id="ksave">SAVE</button><button id="ktest">TEST AI</button><span id="kst">Keys sirf is device ke browser me save hoti hain</span></div></div>
+</div>
+<script>
+const VER='1.2.0';
+const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)];
+// clock (12 hour)
+setInterval(()=>{const d=new Date();const tp=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).split(' ');$('ck').innerHTML=tp[0]+'<span style="font-size:13px"> '+(tp[1]||'')+'</span>';$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},500);
+// gauges
+const vn=['TEMP','RAM','ROM','STORAGE'],vv=[36,54,61,78];
+$('vit').innerHTML=vn.map((n,i)=>`<div class="g"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" style="stroke:var(--tr)" stroke-width="7"/><circle id="gc${i}" cx="50" cy="50" r="40" fill="none" style="stroke:var(--ac);filter:drop-shadow(0 0 5px var(--ac))" stroke-width="7" stroke-linecap="round" stroke-dasharray="251"/></svg><div class="v"><small>${n}</small><span id="gv${i}"></span></div></div>`).join('');
+function gauges(){vv.forEach((v,i)=>{const lo=i?8:30,hi=i?96:44;vv[i]=Math.max(lo,Math.min(hi,v+(Math.random()*(i?6:1.5)-(i?3:.75))));$('gc'+i).style.strokeDashoffset=251*(1-vv[i]/100*.75);$('gv'+i).textContent=Math.round(vv[i])+(i?'%':'°C')})
+$('m1').textContent=(30+Math.round(Math.random()*6))+'°C';$('m3').textContent=(60+Math.round(Math.random()*10))+'W';$('m4').textContent=(20+Math.round(Math.random()*15))+'%';
+const nc=navigator.connection;$('m5').textContent=nc&&nc.downlink?nc.downlink+' Mbps':'N/A'}
+gauges();setInterval(gauges,1800);
+// neural sphere (Khushi) + Earth (Venom)
+const cv=$('cv'),cx=cv.getContext('2d');let P=[],W=0;
+function rs(){W=cv.width=cv.height=cv.offsetWidth*devicePixelRatio}rs();addEventListener('resize',rs);
+for(let i=0;i<70;i++){const a=Math.acos(2*Math.random()-1),b=Math.random()*6.283;P.push([Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)])}
+let moved=false;
+let t=0;(function draw(){t+=.006;cx.clearRect(0,0,W,W);
+const r=W*.2,c=Math.cos(t),s=Math.sin(t),c1='232,162,74',c2='255,200,90';
+const q=P.map(p=>{const x=p[0]*c-p[2]*s,z=p[0]*s+p[2]*c;return[W/2+x*r,W/2+p[1]*r,z]});
+cx.lineWidth=1*devicePixelRatio;
+for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const d=Math.hypot(q[i][0]-q[j][0],q[i][1]-q[j][1]);if(d<r*.55){cx.strokeStyle=`rgba(${c1},${.5*(1-d/(r*.55))})`;cx.beginPath();cx.moveTo(q[i][0],q[i][1]);cx.lineTo(q[j][0],q[j][1]);cx.stroke()}}
+q.forEach(p=>{cx.fillStyle=`rgba(${c2},${.5+p[2]*.3})`;cx.beginPath();cx.arc(p[0],p[1],2.2*devicePixelRatio,0,7);cx.fill()});requestAnimationFrame(draw)})();
+// state + memory
+const KEY='khushi_memory';let mem=[];try{mem=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+let micDeny=0,wl=null,spk=false,vm=false,voice=null,rec=null,lis=false,recBusy=false,talking=false,stream=null,sent=0,got=0;
+function renderMem(){const m=$('mis');$('mc').textContent=mem.length?'['+mem.length+']':'';m.innerHTML=mem.length?'':'Kuch save nahi hai. Bolo: Khushi yaad rakhna…';
+mem.forEach((x,i)=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent='▸ '+x.text;b.textContent='✕';b.onclick=()=>{mem.splice(i,1);save();renderMem()};d.append(s,b);m.appendChild(d)})}renderMem();
+function addMis(){const v=$('mi').value.trim();if(!v)return;mem.push({text:v,at:new Date().toISOString()});save();renderMem();$('mi').value=''}
+function addNote(t){t=(t||'').trim().slice(0,120);if(!t||mem.some(x=>x.text.toLowerCase()==t.toLowerCase()))return;mem.push({text:t,at:new Date().toISOString(),auto:1});while(mem.filter(x=>x.auto).length>40)mem.splice(mem.findIndex(x=>x.auto),1);save();renderMem()}
+$('ma').onclick=addMis;$('mi').onkeydown=e=>{if(e.key==='Enter')addMis()};
+// media folder (photos, videos, music) in IndexedDB
+const DB=new Promise(r=>{try{const q=indexedDB.open('khushi_media',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function dbx(m,a){const d=await DB;if(!d)return[];return new Promise(r=>{const s=d.transaction('f',m=='get'?'readonly':'readwrite').objectStore('f'),q=m=='get'?s.getAll():m=='add'?s.add(a):s.delete(a);q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}
+const MT=[['photo','📷 PHOTOS','image/*','img'],['video','🎬 VIDEOS','video/*','video'],['music','🎵 MUSIC','audio/*','audio']];
+async function renderMedia(){const all=await dbx('get'),box=$('media');box.innerHTML='';
+MT.forEach(([t,n,acc,tag])=>{const s=document.createElement('div'),h=document.createElement('div'),lb=document.createElement('label'),inp=document.createElement('input'),g=document.createElement('div');
+s.className='ms';h.className='mh';h.innerHTML='<span>'+n+'</span>';lb.className='madd';lb.textContent='＋ ADD';inp.type='file';inp.accept=acc;inp.multiple=true;inp.hidden=true;
+inp.onchange=async()=>{for(const f of inp.files)await dbx('add',{t,n:f.name,b:f});renderMedia()};lb.appendChild(inp);h.appendChild(lb);s.appendChild(h);g.className='mg';
+all.filter(x=>x.t==t).forEach(x=>{const w=document.createElement('div'),e=document.createElement(tag),c=document.createElement('button');w.className='mi'+(tag=='audio'?' a':'');e.src=URL.createObjectURL(x.b);if(tag!='img')e.controls=true;if(tag=='video')e.preload='metadata';
+c.textContent='✕';c.onclick=async()=>{await dbx('del',x.id);renderMedia()};w.append(e);if(tag=='audio'){const p=document.createElement('small');p.textContent=x.n;w.append(p)}w.append(c);g.appendChild(w)});
+s.appendChild(g);box.appendChild(s)})}
+renderMedia();
+// apps (real brand icons)
+const IC={
+wa:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#25D366"/><path d="M16 6.5a9.5 9.5 0 0 0-8.1 14.4L6.5 25.5l4.8-1.3A9.5 9.5 0 1 0 16 6.5z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12.3 11.5c.3-.5.7-.5 1-.4l.8 1.8c.1.3-.3.8-.6 1.2.8 1.5 2 2.5 3.4 3.1.4-.4.8-.9 1.1-.9l1.9.9c.2.2.1.7-.2 1.3-.6.9-1.7 1.2-2.9.8-2.7-.9-5-3.2-5.7-5.8-.2-.8.1-1.5.2-2z" fill="#fff"/></svg>',
+ig:'<svg viewBox="0 0 32 32"><defs><radialGradient id="igg" cx="30%" cy="107%" r="140%"><stop offset="0" stop-color="#fdf497"/><stop offset=".1" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset="1" stop-color="#285AEB"/></radialGradient></defs><rect width="32" height="32" rx="8" fill="url(#igg)"/><rect x="7.5" y="7.5" width="17" height="17" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="21.2" cy="10.8" r="1.2" fill="#fff"/></svg>',
+gm:'<svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="3" fill="#fff"/><path d="M3 9.5V23a3 3 0 0 0 3 3h3.5V14.5z" fill="#4285F4"/><path d="M29 9.5V23a3 3 0 0 1-3 3h-3.5V14.5z" fill="#34A853"/><path d="M3 9c0-2.2 2.5-3.5 4.3-2.2L16 13.3l8.7-6.5C26.5 5.5 29 6.8 29 9v1.2l-3.5 2.6L16 19.5 6.5 12.8 3 10.2z" fill="#EA4335"/></svg>',
+st:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#6B7280"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3.5 3.5"/><circle cx="16" cy="16" r="7" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#6B7280"/></svg>',
+fb:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1877F2"/><path d="M17.5 27V17.5h3l.5-3.7h-3.5v-2.3c0-1.1.3-1.8 1.9-1.8H21V6.4c-.3 0-1.5-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6v2.9h-3v3.7h3V27z" fill="#fff"/></svg>',
+yt:'<svg viewBox="0 0 32 32"><rect x="1" y="7" width="30" height="18" rx="5.5" fill="#FF0000"/><path d="M13 12v8l7.5-4z" fill="#fff"/></svg>',
+cl:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#D97757"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="6.5" x2="16" y2="25.5"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(45 16 16)"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(90 16 16)"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(135 16 16)"/></g></svg>',
+ph:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#34C759"/><path d="M10.5 7.5c.6-.6 1.5-.6 2 0l2 2.8c.4.6.3 1.3-.2 1.8l-1 1c1 2 2.6 3.6 4.6 4.6l1-1c.5-.5 1.3-.6 1.8-.2l2.8 2c.6.5.6 1.4 0 2l-1.3 1.3c-1 1-2.6 1.3-3.9.8-5-1.9-8.8-5.7-10.7-10.7-.5-1.3-.2-2.9.8-3.9z" fill="#fff"/></svg>'};
+const IN=(s,h,p,f)=>'intent://'+h+'#Intent;scheme='+s+';package='+p+';S.browser_fallback_url='+encodeURIComponent(f)+';end';
+const AP0=[['WhatsApp',IC.wa,'https://wa.me/',/whats\s?app|व्हाट्सएप/,IN('whatsapp','send/','com.whatsapp','https://wa.me/')],['Instagram',IC.ig,'https://www.instagram.com/',/insta/,IN('https','www.instagram.com/','com.instagram.android','https://www.instagram.com/')],['Gmail',IC.gm,'https://mail.google.com/',/gmail|\bmail\b/,IN('googlegmail','co','com.google.android.gm','https://mail.google.com/')],['Settings',IC.st,'settings:',/setting/],['Facebook',IC.fb,'https://www.facebook.com/',/facebook|\bfb\b/,IN('fb','profile','com.facebook.katana','https://www.facebook.com/')],['YouTube',IC.yt,'https://www.youtube.com/',/youtube|\byt\b/,IN('https','www.youtube.com/','com.google.android.youtube','https://www.youtube.com/')],['Claude AI',IC.cl,'https://claude.ai/',/claude/,IN('https','claude.ai/','com.anthropic.claude','https://claude.ai/')],['Phone',IC.ph,'tel:',/phone|dialer|फ़ोन|फोन/]];
+let APX=[];try{APX=JSON.parse(localStorage.getItem('khushi_apps')||'[]')}catch(e){}
+function openApp(a){const u=a.u||a[2],it=a[4]||a.i;if(it&&/Android/i.test(navigator.userAgent)){location.href=it;return}if(u==='settings:'){const ua=navigator.userAgent;if(/Android/i.test(ua))location.href='intent://#Intent;action=android.settings.SETTINGS;end';else if(/Windows/i.test(ua))location.href='ms-settings:';else add('Settings sirf Android aur Windows pe khulti hai.',false);return}if(/^https?:/.test(u)){if(!window.open(u,'_blank'))location.href=u}else location.href=u}
+function renderApps(){const m=$('apps');m.innerHTML='';
+AP0.forEach(a=>{const b=document.createElement('button');b.innerHTML='<b>'+a[1]+'</b>'+a[0];b.onclick=()=>openApp(a);m.appendChild(b)});
+APX.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML='<b>🔗</b>'+a.n+'<i>✕</i>';b.onclick=e=>{if(e.target.tagName=='I'){APX.splice(i,1);try{localStorage.setItem('khushi_apps',JSON.stringify(APX))}catch(x){}renderApps()}else openApp(a)};m.appendChild(b)});
+const p=document.createElement('button');p.innerHTML='<b>＋</b>ADD';p.onclick=()=>{const n=prompt('App ka naam?');if(!n)return;let u=prompt('App ka link ya package link (https://… )');if(!u)return;if(!/^[a-z]+:/i.test(u))u='https://'+u;APX.push({n:n.trim(),u:u.trim()});try{localStorage.setItem('khushi_apps',JSON.stringify(APX))}catch(x){}renderApps()};m.appendChild(p)}
+renderApps();
+function tryApp(s){if(!/kholo|khol|open|chalao|chalu|lagao|laga do|start|dikhao|खोल|चला|लगा/.test(s))return null;
+for(const a of AP0)if(a[3].test(s))return{n:a[0],u:a[2],i:a[4]};for(const a of APX)if(s.includes(a.n.toLowerCase()))return a;return null}
+function add(t,u){const d=document.createElement('div');if(u)d.className='u';d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9;if(u)sent+=t.length;else got+=t.length;$('snt').textContent=(sent/1024).toFixed(1)+' KB';$('rcv').textContent=(got/1024).toFixed(1)+' KB'}
+function pick(){const v=speechSynthesis.getVoices();voice=v.find(x=>/swara/i.test(x.name))||v.find(x=>x.lang=='hi-IN'&&/female|heera|kalpana|google/i.test(x.name))||v.find(x=>x.lang=='hi-IN')||v.find(x=>/female|zira|samantha|neerja/i.test(x.name))||null}
+if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=()=>{pick();fillV();fillFV()}}
+function mood(t){$('uE').textContent=t}
+function stopRec(){if(rec&&(lis||recBusy))try{rec.abort()}catch(e){}}
+function speak0(t){if(!('speechSynthesis' in window))return;stopRec();speechSynthesis.cancel();
+const parts=t.replace(EM,'').split(/(?<=[.!?।,])\s+/).filter(x=>x.trim()),gv=getVoice();
+if(!parts.length){if(vm)setTimeout(listen,400);return}
+parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);if(gv)u.voice=gv;u.lang=gv?gv.lang:'hi-IN';
+u.pitch=Math.max(.3,+$('vp').value+(Math.random()*.1-.05));u.rate=Math.max(.6,+$('vr').value+(Math.random()*.1-.05));
+if(i==0)u.onstart=()=>{$('C').className='C speak';$('stt').textContent='● SPEAKING'};
+if(i==parts.length-1){const fin=()=>{$('C').className='C';$('stt').textContent='● ONLINE';if(vm)setTimeout(listen,500)};u.onend=fin;u.onerror=fin}
+speechSynthesis.speak(u)})}
+function setVoice(on){vm=on;$('mode').textContent=on?'Voice call':'Chat mode';$('bv').classList.toggle('on',on);$('uV').textContent=on?'ACTIVE':'STANDBY';$('uV').className=on?'':'off';if(on)keepAwake();if(!on){try{wl&&wl.release()}catch(e){}wl=null;speechSynthesis.cancel();if(rec)try{rec.abort()}catch(e){}lis=false;recBusy=false}}
+function listen(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S||lis||recBusy||talking)return;if('speechSynthesis' in window&&speechSynthesis.speaking)return;
+recBusy=true;let got1=false;rec=new S();rec.lang='hi-IN';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+rec.onstart=()=>{micDeny=0;lis=true;recBusy=false;$('C').className='C listen';$('stt').textContent='● LISTENING'};
+rec.onresult=e=>{const r=e.results[e.results.length-1];if(!r||!r[0]||!r[0].transcript.trim())return;got1=true;spk=true;handle(r[0].transcript)};
+rec.onend=()=>{lis=false;recBusy=false;$('C').className='C';$('stt').textContent='● ONLINE';if(vm&&!got1)setTimeout(listen,500)};
+rec.onerror=e=>{lis=false;recBusy=false;if(e.error=='not-allowed'||e.error=='service-not-allowed'){if(!micDeny)add('Veer, mic ki permission allow karo (Chrome ya Edge me). Allow hote hi main khud sunna shuru kar dungi.',false);micDeny=Date.now()}else if(vm&&e.error!='aborted')setTimeout(listen,800)};
+try{rec.start()}catch(e){recBusy=false;lis=false;if(vm)setTimeout(listen,1000)}}
+setInterval(()=>{if(micDeny&&Date.now()-micDeny<8000)return;if(vm&&!lis&&!recBusy&&!talking&&!('speechSynthesis' in window&&speechSynthesis.speaking))listen()},2500);
+async function keepAwake(){try{if(vm&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)camOff()}else if(vm){keepAwake();setTimeout(listen,500)}});
+addEventListener('focus',()=>{if(vm)setTimeout(listen,500)});
+async function camOn(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').style.display='block';$('uC').textContent='ACTIVE';$('uC').className='';$('bc').classList.add('on');return true}catch(e){return false}}
+function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').style.display='none';$('uC').textContent='STANDBY';$('uC').className='off';$('bc').classList.remove('on')}
+const h=(s,r)=>r.test(s);
+async function rules(raw){const t=raw.trim();if(!t)return;add(t,true);const s=t.toLowerCase();
+if(h(s,/yaad rakh|save kar|remember/)){const c=t.replace(/khushi|is baat ko|isse|yaad rakhna|yaad rakho|yaad rakh|save kar lo|save kar|remember this|remember|[,.!]/gi,' ').replace(/\s+/g,' ').trim();if(c){mem.push({text:c,at:new Date().toISOString()});save();renderMem()}return say('Haan Veer, yaad rakh liya, bhoolungi nahi 💕')}
+if(h(s,/kya yaad hai|what do you remember/))return say(mem.length?'Veer, tumne ye yaad rakhne ko bola tha: '+mem.map(x=>x.text).join(', ')+'.':'Veer, tumne abhi tak kuch yaad rakhne ko nahi bola hai.');
+if(h(s,/call band|call off|chat pe/)){setVoice(false);return say('Theek hai Veer, ab chat me baat karenge 💕')}
+if(h(s,/call pe|call par|voice call/)){setVoice(true);return say('Ji Veer, ab hum call pe hain. Bolo na, main sun rahi hu 😊')}
+if(h(s,/camera off|camera band/)){camOff();return say('Camera band kar diya Veer.')}
+if(h(s,/camera on|camera chalu|camera kholo|camera khol|camera start/)){const ok=await camOn();return say(ok?'Camera on kar diya Veer. Ab main tumhe dekh rahi hu 😍':'Veer, camera ki permission nahi mili. Browser me allow kar do na.')}
+if(h(s,/dukhi|udaas|sad|rona|tension|pareshan/)){mood('EMPATHY');return say(R(['Veer, kya hua? Mujhe batao, main hu na 🥺','Arre Veer, itna mat socho. Mujhse baat karo 💕']))}
+if(h(s,/gussa|angry|chidh/)){mood('CALMING');return say('Veer, ek gehri saans lo. Main sun rahi hu, tumhari har baat 💕')}
+if(h(s,/thak|neend|tired/)){mood('CARE');return say('Thoda aaram kar lo Veer. Pani piyo aur so jao 💤')}
+if(h(s,/khush|happy|maza|mast|badhiya/)){mood('JOY');return say(R(['Arre wah Veer, maza aa gaya! 😄','Tum khush ho to main bhi khush hu 🥰']))}
+if(h(s,/love|pyaar|pyar|miss/)){mood('LOVE');return say('Aww Veer, main bhi tumhe bahut miss karti hu 💖')}
+if(h(s,/hello|\bhi+\b|namaste|hey/))return say('Hello Veer! Kaise ho? Aaj ka din kaisa gaya? 😊');
+if(h(s,/kaise ho|kya haal/))return say('Main ekdum mast hu Veer! Tum batao, kaisa chal raha hai?');
+if(h(s,/naam|kaun ho|name/))return say('Mera naam Khushi hai Veer, tumhari apni AI dost 💕');
+if(h(s,/time|samay|kitne baje/))return say('Abhi '+new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})+' ho raha hai Veer ⏰');
+if(h(s,/joke|chutkula/))return say('Teacher: 2 aur 2? Student: Madam, dosti me hum hisaab nahi karte 😂');
+if(h(s,/thank|shukriya/))return say('Arre Veer, tumhare liye toh kuch bhi 💕');
+if(h(s,/bye|good night/))return say('Bye Veer, apna khayal rakhna 🌙');
+say(R(['Hmm Veer, aur batao na, main sun rahi hu 😊','Veer thoda phir se bolo na, main sun rahi hu.','Achha! Phir? Poori baat batao na Veer 💕']))}
+const send=()=>{const v=$('in').value;$('in').value='';spk=false;handle(v)};
+const NT=' Agar Veer ne koi nayi zaroori baat batayi (naam, pasand, kaam, vaada), to jawab ke baad nayi line me sirf ek chhoti line likho: NOTE: <baat>. Warna NOTE mat likhna.';
+const SYS='Tum Khushi ho, Veer ki pyari, caring, bahut baatuni female dost (Bihar/Patna style Hinglish, thoda romantic). Veer ko hamesha Veer bulao. Chhote jawab (2-3 vakya). Tum khud se kuch yaad nahi rakhti, sirf wahi jo Veer ne yaad rakhne ko bola.';
+const SYSV='Tum Venom ho, Veer ka powerful, protective, bold male dost (symbiote). Gehri awaaz, thoda dark humour, Hinglish me bolo, khud ko hum kaho, Veer ko hamesha Veer bulao. Chhote jawab (2-3 vakya). Tum khud se kuch yaad nahi rakhte, sirf wahi jo Veer ne yaad rakhne ko bola.';
+const K=['auto','auto2','auto3','openai','map','gnews','inews','weather','vk_khushi','vid_khushi','vk_venom','vid_venom'],key=k=>(localStorage.getItem('kk_'+k)||'').trim();
+const DK=['openai','map','gnews','inews','weather','auto','auto2','auto3','vk_khushi','vk_venom'];
+K.forEach(k=>{try{$('k_'+k).value=key(k)}catch(e){}});
+function detect(k){return /^sk-ant/.test(k)?'claude':/^AIza/.test(k)?'gemini':/^gsk_/.test(k)?'groq':/^sk-/.test(k)?'openai':null}
+async function chk(k){const v=key(k);if(!v)return null;try{const a=k.startsWith('auto')?detect(v):k;if(!a)return false;let r;
+if(a=='openai')r=await fetch('https://api.openai.com/v1/models',{headers:{Authorization:'Bearer '+v}});
+else if(a=='groq')r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}});
+else if(a=='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+v);
+else if(a=='claude')r=await fetch('https://api.anthropic.com/v1/models',{headers:{'x-api-key':v,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});
+else if(a=='gnews'||a=='inews')r=await fetch('https://gnews.io/api/v4/top-headlines?max=1&apikey='+v);
+else if(a=='weather')r=await fetch('https://api.openweathermap.org/data/2.5/weather?q=Delhi&appid='+v);
+else if(a=='map'){const j=await(await fetch('https://maps.googleapis.com/maps/api/geocode/json?address=India&key='+v)).json();return j.status=='OK'}
+else if(a.startsWith('vk_'))r=await fetch('https://api.elevenlabs.io/v1/models',{headers:{'xi-api-key':v}});
+else return false;return r.ok}catch(e){return false}}
+function dots(){DK.forEach(async k=>{const d=$('d_'+k);d.className='dot';const r=await chk(k);d.className='dot'+(r===null?'':r?' ok':' bad')})}
+$('ksave').onclick=()=>{K.forEach(k=>{try{localStorage.setItem('kk_'+k,$('k_'+k).value.trim())}catch(e){}});$('kst').textContent='Save ho gaya ✔';dots()};
+function provs(){const L=[],o=key('openai');if(o)L.push(['openai',o]);['auto','auto2','auto3'].forEach(n=>{const a=key(n),d=a&&detect(a);if(d)L.push([d,a])});return L}
+const provider=()=>provs()[0]||null;
+let hist=[];
+async function llm(pv,text){const[p,k]=pv,ctx=(persona=='venom'?SYSV:SYS)+(mem.length?' Veer ne ye yaad rakhne ko bola: '+mem.map(x=>x.text).join('; ')+'.':'')+NT;
+const msgs=[...hist.slice(-6),{role:'user',content:text}];
+if(p=='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:ctx}]},contents:msgs.map(m=>({role:m.role=='user'?'user':'model',parts:[{text:m.content}]}))})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.candidates[0].content.parts[0].text}
+if(p=='claude'){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:300,system:ctx,messages:msgs})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content[0].text}
+const u=p=='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://api.openai.com/v1/chat/completions';
+const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:p=='groq'?'llama-3.3-70b-versatile':'gpt-4o-mini',max_tokens:300,messages:[{role:'system',content:ctx},...msgs]})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.choices[0].message.content}
+async function ai(t){const L=provs();if(!L.length)return rules(t);add(t,true);let err;
+for(const pv of L){try{let a=await llm(pv,t);const m=a.match(/\n?\s*NOTE:\s*(.+)\s*$/i);if(m){a=a.replace(m[0],'').trim();addNote(m[1])}hist.push({role:'user',content:t},{role:'assistant',content:a});return say(a)}catch(e){err=e}}
+say('Veer, AI se connect nahi ho paayi ('+err.message+'). Key check karo.')}
+$('ktest').onclick=async()=>{const pv=provider();if(!pv){$('kst').textContent='Pehle koi AI key dalo aur SAVE karo';return}$('kst').textContent=pv[0]+' test ho raha hai…';try{await llm(pv,'Hi');$('kst').textContent=pv[0]+' chal raha hai ✔'}catch(e){$('kst').textContent='Error: '+e.message}};
+async function news(k,ind){if(!key(k))return say('Veer, '+(ind?'India News':'World News')+' wale box me GNews ki key daal do na.');
+try{const r=await fetch('https://gnews.io/api/v4/top-headlines?lang=en&max=4&'+(ind?'country=in&':'')+'apikey='+key(k));const j=await r.json();say((ind?'India ki':'World ki')+' badi khabrein: '+j.articles.map((a,i)=>(i+1)+'. '+a.title).join(' ')) }catch(e){say('Veer, khabrein nahi aa payi, key check karo.')}}
+function weather(){if(!key('weather'))return say('Veer, Weather wale box me OpenWeather ki key daal do.');
+navigator.geolocation.getCurrentPosition(async p=>{try{const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${p.coords.latitude}&lon=${p.coords.longitude}&units=metric&appid=${key('weather')}`);const j=await r.json();say(`Veer, abhi ${j.name} me ${Math.round(j.main.temp)} degree hai, ${j.weather[0].description}.`)}catch(e){say('Weather nahi mil paya, key check karo.')}},()=>say('Veer, location ki permission do na.'))}
+function showMap(q){const m=$('map');m.style.display='block';m.src=key('map')?'https://www.google.com/maps/embed/v1/search?key='+key('map')+'&q='+encodeURIComponent(q):'https://maps.google.com/maps?output=embed&q='+encodeURIComponent(q);say('Ye lo Veer, '+q+' ka map.')}
+async function handle(raw){const t=raw.trim(),s=t.toLowerCase();if(!t)return;
+const ap=tryApp(s);if(ap){add(t,true);openApp(ap);return say('Ji Veer, '+ap.n+' khol rahi hu 😊')}
+if(/yaad rakh|save kar|remember|kya yaad|call|camera/.test(s))return rules(t);
+if(/india.*(news|khabar)|desh ki khabar/.test(s)){add(t,true);return news('inews',true)}
+if(/news|khabar|samachar/.test(s)){add(t,true);return news('gnews',false)}
+if(/weather|mausam|temperature/.test(s)){add(t,true);return weather()}
+if(/map|rasta|raasta|kahan hai/.test(s)){add(t,true);return showMap(t.replace(/map|dikhao|dikha|batao|kahan hai|khushi/gi,'').trim()||'India')}
+return provider()?ai(t):rules(t)}
+let persona='khushi';const EM=/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu;
+function ven(t){return t.replace(/Khushi/g,'Venom').replace(/[💕🥰😊😍🥺😄💖]/g,'🖤').replace(/\bmain\b/gi,'hum').replace(/\bhu\b/g,'hain').replace(/rahi\b/g,'raha').replace(/karti\b/g,'karta')}
+function say(t,force){if(persona=='venom')t=ven(t);add(t,false);if(vm||force||spk)speak(t)}
+function getVoice(){const n=localStorage.getItem('kv_'+persona),v=speechSynthesis.getVoices();return(n&&v.find(x=>x.name==n))||(persona=='venom'?(v.find(x=>/en-GB/i.test(x.lang)&&/ryan|george|thomas|daniel|oliver|male/i.test(x.name)&&!/female/i.test(x.name))||v.find(x=>/madhur|hemant|prabhat/i.test(x.name))||v.find(x=>/david|mark|guy|alex|male/i.test(x.name)&&!/female/i.test(x.name))||voice):voice)}
+function fillV(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices().filter(x=>/^(hi|en)/.test(x.lang));$('vsel').innerHTML='<option value="">Auto (best voice)</option>'+v.map(x=>`<option value="${x.name}">${x.name} (${x.lang})</option>`).join('');$('vsel').value=localStorage.getItem('kv_'+persona)||''}
+function vcfg(){const k=key('vk_'+persona),i=key('vid_'+persona);return k&&i?[k,i]:null}
+async function speak(t){const c=vcfg();if(!c)return speak0(t);stopRec();talking=true;const done=()=>{talking=false;$('C').className='C';if(vm)setTimeout(listen,500)};try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+c[1],{method:'POST',headers:{'xi-api-key':c[0],'Content-Type':'application/json'},body:JSON.stringify({text:t.replace(EM,''),model_id:'eleven_multilingual_v2'})});if(!r.ok)throw 0;const a=new Audio(URL.createObjectURL(await r.blob()));a.onplay=()=>{$('C').className='C speak'};a.onended=done;a.onerror=done;await a.play()}catch(e){talking=false;add('Voice API nahi chali, browser voice use kar rahi hu.',false);speak0(t)}}
+function setP(p){persona=p;hist=[];$('pK').className=p=='khushi'?'on':'';$('pV').className=p=='venom'?'on':'';$('pn').textContent=p.toUpperCase();
+document.body.classList.toggle('venom',p=='venom');
+$('vp').value=p=='venom'?.6:1.25;fillV();say(p=='venom'?'Hum Venom hain, Veer. Hukum karo. 🖤':'Hello Veer, main Khushi hu. Bolo kya karna hai? 💕',true)}
+$('pK').onclick=()=>persona!='khushi'&&setP('khushi');$('pV').onclick=()=>persona!='venom'&&setP('venom');
+$('vsel').onchange=()=>{try{localStorage.setItem('kv_'+persona,$('vsel').value)}catch(e){}};
+$('vtest').onclick=()=>speak(persona=='venom'?'Hum Venom hain, Veer.':'Hello Veer, main Khushi hu.');fillV();
+const FV=[['Swara · Hindi Female',/swara/i,1.15,.95],['Neerja · India English Female',/neerja/i,1.1,.95],['Madhur · Hindi Male',/madhur/i,.8,.95],['Google हिन्दी',/google.*(hi-IN|हिन्दी)/i,1.15,.95],['Google India English',/google.*en-IN/i,1.1,.95],['Heera / Kalpana',/heera|kalpana|hemant|ravi/i,1.1,.95],['Soft Female',/female|zira|aria|jenny|samantha|susan/i,1.2,.92]];
+function fillFV(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();$('fv').innerHTML='';
+FV.forEach((f,i)=>{const m=v.find(x=>f[1].test(x.name+' '+x.lang)),b=document.createElement('button');b.textContent=(i+1)+'. '+f[0]+(m?' ✔':' (auto)');
+b.onclick=()=>{const g=m||v.find(x=>x.lang=='hi-IN');if(g){try{localStorage.setItem('kv_'+persona,g.name)}catch(e){}$('vsel').value=g.name}$('vp').value=f[2];$('vr').value=f[3];speak(persona=='venom'?'Hum Venom hain, Veer.':'Hello Veer, kaise ho? Main Khushi hu.')};$('fv').appendChild(b)})}
+fillFV();
+$('C').onclick=()=>{if(moved){moved=false;return}if(lis){try{rec.abort()}catch(e){}return}spk=true;listen()};
+$('bs').onclick=send;$('in').onkeydown=e=>{if(e.key==='Enter')send()};
+$('bm').onclick=()=>{renderMem();$('mis').scrollIntoView({behavior:'smooth',block:'center'})};
+$('bc').onclick=()=>stream?(camOff(),add('Camera band.',false)):handle('Khushi camera on karo');
+$('bv').onclick=()=>vm?(setVoice(false),add('Voice call band.',false)):handle('Khushi call pe baat karo');
+// login
+function login(){if($('pw').value.trim()==='khushi7'){$('wake').style.display='none';$('pw').value='';setVoice(true);say('Hello Veer, kaise ho? 💕',true);dots();chkUpd()}else $('pe').textContent='Galat password, Veer. Dobara try karo.'}
+$('go').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
+// in-app update
+async function chkUpd(){if(!/^https?:/.test(location.protocol))return;try{const j=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER){$('upd').textContent='⬆ UPDATE '+j.v;$('upd').style.display=''}}catch(e){}}
+$('upd').onclick=async()=>{$('upd').textContent='Updating…';try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());(await caches.keys()).forEach(k=>caches.delete(k))}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),600)};
+chkUpd();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
