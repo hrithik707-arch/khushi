@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather</title>
+<style>
+  :root { --bg:#1a0507; --surface:#2a0a0e; --text:#ffe9e9; --muted:#d9a3a3; --line:#5c1a20; --accent:#ff3b3b; --accent-text:#fff; --warn:#ff6b6b; --ok:#19e07a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 50% -10%, #3a0a10 0%, var(--bg) 60%) fixed; color:var(--text);
+    font-family:"Segoe UI","Nirmala UI",system-ui,sans-serif; line-height:1.5; min-height:100vh; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; position:relative; }
+  h1 { font-size:28px; margin:0; font-weight:700; letter-spacing:1px; text-shadow:0 0 12px rgba(255,59,59,.7); }
+  .gear { padding:8px 10px; font-size:20px; line-height:1; background:transparent; border:1px solid var(--line); color:var(--text); }
+  .menu { display:none; position:absolute; right:0; top:48px; background:var(--surface); border:1px solid var(--accent); border-radius:10px; padding:6px; z-index:5; min-width:140px; box-shadow:0 0 14px rgba(255,59,59,.4); }
+  .menu.open { display:block; }
+  .menu button { display:block; width:100%; text-align:left; background:transparent; color:var(--text); padding:10px 12px; border-radius:6px; }
+  .menu button.on { background:var(--accent); color:var(--accent-text); }
+  form { display:flex; gap:8px; margin-bottom:20px; }
+  input { flex:1; min-width:0; padding:12px 14px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); }
+  input:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  button { padding:12px 20px; font-size:16px; font-weight:600; border:0; border-radius:8px; background:var(--accent); color:var(--accent-text); cursor:pointer; }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .place { color:var(--muted); font-size:16px; }
+  .temp { font-size:64px; font-weight:700; line-height:1.1; margin:4px 0; }
+  .desc { font-size:20px; margin-bottom:12px; }
+  .facts { display:flex; gap:24px; flex-wrap:wrap; color:var(--muted); }
+  .facts b { color:var(--text); }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; min-width:420px; }
+  a { color:#ff9a9a; font-weight:600; }
+  th, td { padding:10px 8px; text-align:left; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:14px; }
+  tr:last-child td { border-bottom:0; }
+  .note { color:var(--muted); text-align:center; padding:24px 0; }
+  .error { color:var(--warn); text-align:center; padding:24px 0; }
+  .small { font-size:13px; color:var(--muted); margin-top:12px; }
+  h2 { font-size:18px; margin:20px 0 8px; color:var(--muted); font-weight:600; }
+  .jh { border-radius:14px; padding:18px 20px; margin-bottom:18px; border:1px solid var(--accent);
+    background:linear-gradient(160deg,#3a0c12,#240609); box-shadow:0 0 10px 1px rgba(255,90,90,.45), inset 0 0 12px rgba(255,90,90,.15); }
+  .jh.high { border-color:#ff1a1a; background:linear-gradient(160deg,#6a0505,#2a0305); animation:pulseRed 1.4s ease-in-out infinite; }
+  .jh.safe { border-color:var(--ok); background:linear-gradient(160deg,#06301b,#04180e); box-shadow:0 0 14px 2px rgba(25,224,122,.6), inset 0 0 14px rgba(25,224,122,.18); }
+  @keyframes pulseRed { 0%,100% { box-shadow:0 0 14px 3px rgba(255,26,26,.6), inset 0 0 14px rgba(255,26,26,.25); } 50% { box-shadow:0 0 34px 10px rgba(255,26,26,.95), inset 0 0 26px rgba(255,26,26,.45); } }
+  .jh h3 { margin:0 0 4px; font-size:20px; }
+  .pct { font-size:40px; font-weight:800; line-height:1.1; text-shadow:0 0 12px currentColor; }
+  .jh.safe .pct { color:var(--ok); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-bottom:8px; border-radius:10px; cursor:pointer; border:1px solid rgba(255,255,255,.1); color:#fff; }
+  .row b { font-size:17px; }
+  .row .p { font-size:17px; font-weight:800; white-space:nowrap; }
+  .detail { display:none; background:rgba(0,0,0,.3); border-radius:10px; padding:10px 16px; margin:-4px 0 10px; }
+  .detail.open { display:block; }
+  .detail p { margin:6px 0; }
+  .cl { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Weather</h1>
+    <button type="button" class="gear" id="gear" aria-label="Settings" aria-haspopup="true">&#9881;</button>
+    <div class="menu" id="menu">
+      <button type="button" id="l-en">English</button>
+      <button type="button" id="l-hi">हिन्दी</button>
+    </div>
+  </div>
+  <form id="form">
+    <input id="city" type="text" autocomplete="off">
+    <button type="submit" id="go"></button>
+  </form>
+  <div id="result" class="note"></div>
+</main>
+<script>
+  const EN = {"झारखंड": "Jharkhand", "रांची": "Ranchi", "जमशेदपुर": "Jamshedpur", "धनबाद": "Dhanbad", "हज़ारीबाग": "Hazaribagh", "बोकारो": "Bokaro", "बिहार": "Bihar", "पटना": "Patna", "गया": "Gaya", "भागलपुर": "Bhagalpur", "मुज़फ़्फ़रपुर": "Muzaffarpur", "दरभंगा": "Darbhanga", "उत्तर प्रदेश": "Uttar Pradesh", "लखनऊ": "Lucknow", "कानपुर": "Kanpur", "वाराणसी": "Varanasi", "आगरा": "Agra", "प्रयागराज": "Prayagraj", "महाराष्ट्र": "Maharashtra", "मुंबई": "Mumbai", "पुणे": "Pune", "नागपुर": "Nagpur", "नासिक": "Nashik", "छत्रपति संभाजीनगर": "Chhatrapati Sambhajinagar", "पश्चिम बंगाल": "West Bengal", "कोलकाता": "Kolkata", "हावड़ा": "Howrah", "दुर्गापुर": "Durgapur", "सिलीगुड़ी": "Siliguri", "आसनसोल": "Asansol", "ओडिशा": "Odisha", "भुवनेश्वर": "Bhubaneswar", "कटक": "Cuttack", "राउरकेला": "Rourkela", "पुरी": "Puri", "संबलपुर": "Sambalpur", "मध्य प्रदेश": "Madhya Pradesh", "भोपाल": "Bhopal", "इंदौर": "Indore", "जबलपुर": "Jabalpur", "ग्वालियर": "Gwalior", "उज्जैन": "Ujjain", "राजस्थान": "Rajasthan", "जयपुर": "Jaipur", "जोधपुर": "Jodhpur", "उदयपुर": "Udaipur", "कोटा": "Kota", "बीकानेर": "Bikaner", "गुजरात": "Gujarat", "अहमदाबाद": "Ahmedabad", "सूरत": "Surat", "वडोदरा": "Vadodara", "राजकोट": "Rajkot", "पंजाब": "Punjab", "लुधियाना": "Ludhiana", "अमृतसर": "Amritsar", "जालंधर": "Jalandhar", "पटियाला": "Patiala", "हरियाणा": "Haryana", "गुरुग्राम": "Gurugram", "फ़रीदाबाद": "Faridabad", "पानीपत": "Panipat", "अंबाला": "Ambala", "हिसार": "Hisar", "छत्तीसगढ़": "Chhattisgarh", "रायपुर": "Raipur", "भिलाई": "Bhilai", "बिलासपुर": "Bilaspur", "कोरबा": "Korba", "उत्तराखंड": "Uttarakhand", "देहरादून": "Dehradun", "हरिद्वार": "Haridwar", "हल्द्वानी": "Haldwani", "नैनीताल": "Nainital", "हिमाचल प्रदेश": "Himachal Pradesh", "शिमला": "Shimla", "मनाली": "Manali", "धर्मशाला": "Dharamshala", "मंडी": "Mandi", "जम्मू और कश्मीर": "Jammu and Kashmir", "श्रीनगर": "Srinagar", "जम्मू": "Jammu", "अनंतनाग": "Anantnag", "असम": "Assam", "गुवाहाटी": "Guwahati", "डिब्रूगढ़": "Dibrugarh", "सिलचर": "Silchar", "जोरहाट": "Jorhat", "कर्नाटक": "Karnataka", "बेंगलुरु": "Bengaluru", "मैसूरु": "Mysuru", "मंगलुरु": "Mangaluru", "हुब्बल्ली": "Hubballi", "तमिलनाडु": "Tamil Nadu", "चेन्नई": "Chennai", "कोयंबटूर": "Coimbatore", "मदुरै": "Madurai", "तिरुचिरापल्ली": "Tiruchirappalli", "केरल": "Kerala", "तिरुवनंतपुरम": "Thiruvananthapuram", "कोच्चि": "Kochi", "कोझिकोड": "Kozhikode", "त्रिशूर": "Thrissur", "तेलंगाना": "Telangana", "हैदराबाद": "Hyderabad", "वारंगल": "Warangal", "निज़ामाबाद": "Nizamabad", "करीमनगर": "Karimnagar", "आंध्र प्रदेश": "Andhra Pradesh", "विशाखापत्तनम": "Visakhapatnam", "विजयवाड़ा": "Vijayawada", "गुंटूर": "Guntur", "तिरुपति": "Tirupati", "गोवा": "Goa", "पणजी": "Panaji", "मडगाँव": "Margao", "वास्को": "Vasco da Gama", "मेघालय": "Meghalaya", "शिलांग": "Shillong", "तुरा": "Tura", "त्रिपुरा": "Tripura", "अगरतला": "Agartala", "उदयपुर (त्रिपुरा)": "Udaipur (Tripura)", "सिक्किम": "Sikkim", "गंगटोक": "Gangtok", "नामची": "Namchi", "मणिपुर": "Manipur", "इंफाल": "Imphal", "थौबल": "Thoubal", "नेपाल": "Nepal", "काठमांडू": "Kathmandu", "पोखरा": "Pokhara", "बीरगंज": "Birgunj", "विराटनगर": "Biratnagar", "बांग्लादेश": "Bangladesh", "ढाका": "Dhaka", "चटगाँव": "Chattogram", "कॉक्स बाज़ार": "Cox's Bazar", "पाकिस्तान": "Pakistan", "कराची": "Karachi", "लाहौर": "Lahore", "इस्लामाबाद": "Islamabad", "भूटान": "Bhutan", "थिंफू": "Thimphu", "श्रीलंका": "Sri Lanka", "कोलंबो": "Colombo", "म्यांमार": "Myanmar", "यंगून": "Yangon", "अंडमान (बंगाल की खाड़ी)": "Andaman (Bay of Bengal)", "पोर्ट ब्लेयर": "Port Blair"};
+
+  let LANG = "en";
+  const T = {
+    hi: {
+      ph:"शहर, राज्य, India या World लिखें", go:"खोजें", hint:"किसी भी शहर या राज्य का नाम डालकर खोजें। पूरे देश के लिए India, दुनिया के लिए World लिखें।",
+      loading:"लोड हो रहा है...", loadingBig:"मौसम लोड हो रहा है... (थोड़ा समय लग सकता है)",
+      neterr:"मौसम नहीं आ पाया। इंटरनेट चालू है या नहीं जाँचें।", notfound:"शहर या राज्य नहीं मिला। नाम की स्पेलिंग जाँचकर दोबारा खोजें।", empty:"पहले शहर का नाम लिखें।",
+      wind:"हवा", rain:"बारिश", time:"समय", temp:"तापमान", weather:"मौसम", rainprob:"बारिश की संभावना", city:"शहर",
+      cities:" के बड़े शहर", tapcity:"किसी शहर पर टैप करें, अगले 12 घंटे का मौसम दिखेगा।", back:"← सूची पर वापस",
+      today:"आज", tomorrow:"कल", risk:"ख़तरा", safe:"कोई ख़तरा नहीं, मौसम सामान्य है।",
+      indiaTitle:"भारत: ख़तरे के हिसाब से राज्य", tapState:"राज्य पर टैप करें, ख़तरे की पूरी जानकारी खुलेगी।", noOther:"भारत के बाक़ी राज्यों में कोई ख़तरा नहीं है।",
+      nbTitle:"नेपाल और पड़ोस में ख़तरा (भारत पर असर पड़ सकता है)", nbNone:"नेपाल और पड़ोस में कोई ख़तरा नहीं है।",
+      disclaimer:"यह सिर्फ़ मौसम के आँकड़ों से लगाया अंदाज़ा है, सरकारी चेतावनी नहीं। असली चेतावनी के लिए स्थानीय प्रशासन या मौसम विभाग देखें।",
+      stateRisk:"राज्य का कुल ख़तरा",
+      rFloodPast:(n,m)=>n+" में पिछले 2 दिन में बहुत भारी बारिश ("+m+" mm), बाढ़ या जलभराव की आशंका",
+      rFloodNext:(n,m)=>n+" में अगले 2 दिन में बहुत भारी बारिश ("+m+" mm) की संभावना, बाढ़ का ख़तरा हो सकता है",
+      rHeavyNext:(n,m)=>n+" में अगले 2 दिन भारी बारिश की संभावना ("+m+" mm)",
+      rHeavyPast:(n,m)=>n+" में पिछले 2 दिन भारी बारिश हुई ("+m+" mm)",
+      rNow:(n,w)=>n+" में अभी "+w,
+      rSoon:(n,d,h,w)=>n+" में "+d+" "+h+" के आसपास "+w+" हो सकता है",
+      rHot:(n,x)=>n+" में तापमान "+x+" °C तक जा सकता है, बहुत गर्मी",
+      rCold:(n,x)=>n+" में तापमान "+x+" °C तक गिर सकता है, बहुत ठंड",
+      lNow:(x,w)=>"अभी "+x+" °C, "+w, lRain:m=>"अगले 24 घंटे में करीब "+m+" mm बारिश हो सकती है",
+      lRainT:(d1,h1,d2,h2,m,ph)=>d1+" "+h1+" से "+d2+" "+h2+" के बीच करीब "+m+" mm बारिश हो सकती है (सबसे ज़्यादा "+ph+" के आसपास)",
+      lUp:(x,d,h)=>d+" "+h+" तक गर्मी बढ़कर करीब "+x+" °C तक जा सकती है", lDown:(x,d,h)=>d+" "+h+" तक ठंड बढ़कर करीब "+x+" °C तक आ सकती है",
+      codes:{0:"साफ़ आसमान",1:"ज़्यादातर साफ़",2:"आंशिक बादल",3:"बादल छाए हैं",45:"कोहरा",48:"जमा हुआ कोहरा",51:"हल्की फुहार",53:"फुहार",55:"तेज़ फुहार",61:"हल्की बारिश",63:"बारिश",65:"तेज़ बारिश",71:"हल्की बर्फ़बारी",73:"बर्फ़बारी",75:"तेज़ बर्फ़बारी",80:"हल्की बौछारें",81:"बौछारें",82:"तेज़ बौछारें",95:"आंधी-तूफ़ान",96:"ओलों के साथ तूफ़ान",99:"तेज़ ओलों के साथ तूफ़ान"},
+      unknown:"मौसम की जानकारी", hrs:["बजे सुबह","बजे दोपहर","बजे शाम","बजे रात"], country:"भारत"
+    },
+    en: {
+      ph:"Type a city, state, India or World", go:"Search", hint:"Search any city or state. Type India for the whole country, or World for the wider view.",
+      loading:"Loading...", loadingBig:"Loading weather... (this can take a moment)",
+      neterr:"Could not load the weather. Please check your internet connection.", notfound:"City or state not found. Check the spelling and try again.", empty:"Please type a city name first.",
+      wind:"Wind", rain:"Rain", time:"Time", temp:"Temp", weather:"Weather", rainprob:"Rain chance", city:"City",
+      cities:": major cities", tapcity:"Tap a city to see the next 12 hours.", back:"← Back to list",
+      today:"today", tomorrow:"tomorrow", risk:"risk", safe:"No danger. Weather is normal.",
+      indiaTitle:"India: states by risk", tapState:"Tap a state to see the full details of the risk.", noOther:"No danger in the other states of India.",
+      nbTitle:"Danger in Nepal and neighbours (may affect India)", nbNone:"No danger in Nepal and the neighbouring areas.",
+      disclaimer:"This is only an estimate from weather data, not an official warning. For real alerts, check local authorities or the weather department.",
+      stateRisk:"Overall state risk",
+      rFloodPast:(n,m)=>"Very heavy rain in "+n+" over the last 2 days ("+m+" mm): flood or waterlogging likely",
+      rFloodNext:(n,m)=>"Very heavy rain ("+m+" mm) expected in "+n+" over the next 2 days: flood risk possible",
+      rHeavyNext:(n,m)=>"Heavy rain expected in "+n+" over the next 2 days ("+m+" mm)",
+      rHeavyPast:(n,m)=>"Heavy rain fell in "+n+" over the last 2 days ("+m+" mm)",
+      rNow:(n,w)=>n+" right now: "+w,
+      rSoon:(n,d,h,w)=>n+": "+w+" possible around "+d+" "+h,
+      rHot:(n,x)=>n+" may reach "+x+" °C: extreme heat",
+      rCold:(n,x)=>n+" may drop to "+x+" °C: extreme cold",
+      lNow:(x,w)=>"Now "+x+" °C, "+w, lRain:m=>"about "+m+" mm of rain possible in the next 24 hours",
+      lRainT:(d1,h1,d2,h2,m,ph)=>"about "+m+" mm of rain possible between "+d1+" "+h1+" and "+d2+" "+h2+" (heaviest around "+ph+")",
+      lUp:(x,d,h)=>"heat may rise to about "+x+" °C by "+d+" "+h, lDown:(x,d,h)=>"it may cool to about "+x+" °C by "+d+" "+h,
+      codes:{0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Light showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with heavy hail"},
+      unknown:"Weather info", hrs:["AM","PM","PM","PM"], country:"India"
+    }
+  };
+  const t = () => T[LANG];
+  const describe = c => t().codes[c] || t().unknown;
+  const out = document.getElementById("result");
+  const tr = n => (LANG === "en" && EN[n]) ? EN[n] : n;
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const norm = s => s.toLowerCase().replace(/[\s.\-]+/g, "");
+  const hrLabel = ts => { const h = +ts.slice(11,13), n = h % 12 || 12;
+    return LANG === "en" ? n + " " + (h < 12 ? "AM" : "PM") : n + " " + (h < 12 ? t().hrs[0] : h < 16 ? t().hrs[1] : h < 19 ? t().hrs[2] : t().hrs[3]); };
+  const dayLabel = (nowT, ts) => ts.slice(0,10) === nowT.slice(0,10) ? t().today : t().tomorrow;
+  function show(cls, text) { out.className = cls; out.textContent = text; }
+  let rerender = null;   // वर्तमान स्क्रीन को भाषा बदलने पर दोबारा बनाने के लिए
+
+  // राज्य -> बड़े शहर (नाम, अक्षांश, देशांतर)
+  const STATES = [
+    ["jharkhand|झारखंड|झारखण्ड","झारखंड",[["हज़ारीबाग",23.99,85.36],["रांची",23.34,85.31],["धनबाद",23.80,86.43],["जमशेदपुर",22.80,86.20],["बोकारो",23.67,86.15]]],
+    ["bihar|बिहार","बिहार",[["पटना",25.59,85.14],["गया",24.80,85.00],["भागलपुर",25.24,86.97],["मुज़फ़्फ़रपुर",26.12,85.39],["दरभंगा",26.15,85.90]]],
+    ["uttarpradesh|up|उत्तरप्रदेश|उत्तर प्रदेश","उत्तर प्रदेश",[["लखनऊ",26.85,80.95],["कानपुर",26.45,80.35],["वाराणसी",25.32,83.01],["आगरा",27.18,78.01],["प्रयागराज",25.44,81.85]]],
+    ["maharashtra|महाराष्ट्र","महाराष्ट्र",[["मुंबई",19.08,72.88],["पुणे",18.52,73.86],["नागपुर",21.15,79.09],["नासिक",19.99,73.79],["छत्रपति संभाजीनगर",19.88,75.34]]],
+    ["westbengal|पश्चिमबंगाल|पश्चिम बंगाल","पश्चिम बंगाल",[["कोलकाता",22.57,88.36],["हावड़ा",22.59,88.26],["दुर्गापुर",23.55,87.32],["सिलीगुड़ी",26.73,88.40],["आसनसोल",23.68,86.98]]],
+    ["odisha|orissa|ओडिशा|उड़ीसा","ओडिशा",[["भुवनेश्वर",20.30,85.82],["कटक",20.46,85.88],["राउरकेला",22.26,84.85],["पुरी",19.81,85.83],["संबलपुर",21.47,83.97]]],
+    ["madhyapradesh|mp|मध्यप्रदेश|मध्य प्रदेश","मध्य प्रदेश",[["भोपाल",23.26,77.41],["इंदौर",22.72,75.86],["जबलपुर",23.18,79.99],["ग्वालियर",26.22,78.18],["उज्जैन",23.18,75.78]]],
+    ["rajasthan|राजस्थान","राजस्थान",[["जयपुर",26.91,75.79],["जोधपुर",26.24,73.02],["उदयपुर",24.59,73.71],["कोटा",25.18,75.83],["बीकानेर",28.02,73.31]]],
+    ["gujarat|गुजरात","गुजरात",[["अहमदाबाद",23.02,72.57],["सूरत",21.17,72.83],["वडोदरा",22.31,73.18],["राजकोट",22.30,70.80]]],
+    ["punjab|पंजाब","पंजाब",[["लुधियाना",30.90,75.86],["अमृतसर",31.63,74.87],["जालंधर",31.33,75.58],["पटियाला",30.34,76.39]]],
+    ["haryana|हरियाणा","हरियाणा",[["गुरुग्राम",28.46,77.03],["फ़रीदाबाद",28.41,77.31],["पानीपत",29.39,76.97],["अंबाला",30.38,76.78],["हिसार",29.15,75.72]]],
+    ["chhattisgarh|छत्तीसगढ़|छत्तीसगढ","छत्तीसगढ़",[["रायपुर",21.25,81.63],["भिलाई",21.21,81.38],["बिलासपुर",22.08,82.15],["कोरबा",22.36,82.75]]],
+    ["uttarakhand|उत्तराखंड|उत्तराखण्ड","उत्तराखंड",[["देहरादून",30.32,78.03],["हरिद्वार",29.95,78.16],["हल्द्वानी",29.22,79.51],["नैनीताल",29.38,79.46]]],
+    ["himachalpradesh|himachal|हिमाचलप्रदेश|हिमाचल प्रदेश|हिमाचल","हिमाचल प्रदेश",[["शिमला",31.10,77.17],["मनाली",32.24,77.19],["धर्मशाला",32.22,76.32],["मंडी",31.71,76.93]]],
+    ["jammuandkashmir|jammukashmir|jk|जम्मूकश्मीर|जम्मू और कश्मीर","जम्मू और कश्मीर",[["श्रीनगर",34.08,74.80],["जम्मू",32.73,74.87],["अनंतनाग",33.73,75.15]]],
+    ["assam|असम","असम",[["गुवाहाटी",26.14,91.74],["डिब्रूगढ़",27.48,94.91],["सिलचर",24.83,92.78],["जोरहाट",26.75,94.20]]],
+    ["karnataka|कर्नाटक","कर्नाटक",[["बेंगलुरु",12.97,77.59],["मैसूरु",12.30,76.64],["मंगलुरु",12.91,74.86],["हुब्बल्ली",15.36,75.12]]],
+    ["tamilnadu|तमिलनाडु|तमिल नाडु","तमिलनाडु",[["चेन्नई",13.08,80.27],["कोयंबटूर",11.02,76.96],["मदुरै",9.93,78.12],["तिरुचिरापल्ली",10.79,78.70]]],
+    ["kerala|केरल","केरल",[["तिरुवनंतपुरम",8.52,76.94],["कोच्चि",9.93,76.27],["कोझिकोड",11.26,75.78],["त्रिशूर",10.53,76.21]]],
+    ["telangana|तेलंगाना","तेलंगाना",[["हैदराबाद",17.39,78.49],["वारंगल",17.97,79.59],["निज़ामाबाद",18.67,78.09],["करीमनगर",18.44,79.13]]],
+    ["andhrapradesh|आंध्रप्रदेश|आंध्र प्रदेश","आंध्र प्रदेश",[["विशाखापत्तनम",17.69,83.22],["विजयवाड़ा",16.51,80.65],["गुंटूर",16.31,80.44],["तिरुपति",13.63,79.42]]],
+    ["goa|गोवा","गोवा",[["पणजी",15.50,73.83],["मडगाँव",15.27,73.96],["वास्को",15.40,73.81]]],
+    ["meghalaya|मेघालय","मेघालय",[["शिलांग",25.57,91.88],["तुरा",25.51,90.20]]],
+    ["tripura|त्रिपुरा","त्रिपुरा",[["अगरतला",23.83,91.28],["उदयपुर (त्रिपुरा)",23.53,91.49]]],
+    ["sikkim|सिक्किम","सिक्किम",[["गंगटोक",27.33,88.61],["नामची",27.17,88.36]]],
+    ["manipur|मणिपुर","मणिपुर",[["इंफाल",24.82,93.94],["थौबल",24.64,94.01]]]
+  ];
+  const NEPAL = [["nepal|नेपाल","नेपाल",[["काठमांडू",27.72,85.32],["पोखरा",28.21,83.99],["बीरगंज",27.01,84.88],["विराटनगर",26.45,87.28]]]];
+  const WATCH = [
+    ["bangladesh|बांग्लादेश","बांग्लादेश",[["ढाका",23.81,90.41],["चटगाँव",22.36,91.78],["कॉक्स बाज़ार",21.43,91.98]]],
+    ["pakistan|पाकिस्तान","पाकिस्तान",[["कराची",24.86,67.01],["लाहौर",31.52,74.36],["इस्लामाबाद",33.69,73.05]]],
+    ["bhutan|भूटान","भूटान",[["थिंफू",27.47,89.64]]],
+    ["srilanka|श्रीलंका","श्रीलंका",[["कोलंबो",6.93,79.86]]],
+    ["myanmar|म्यांमार","म्यांमार",[["यंगून",16.87,96.20]]],
+    ["andaman|अंडमान","अंडमान (बंगाल की खाड़ी)",[["पोर्ट ब्लेयर",11.62,92.73]]]
+  ];
+
+  const isWorld = q => ["world","वर्ल्ड","विश्व","दुनिया","duniya","earth"].indexOf(norm(q)) >= 0;
+  const isIndia = q => ["india","भारत","इंडिया","hindustan","हिंदुस्तान"].indexOf(norm(q)) >= 0;
+  const allStates = () => STATES.concat(NEPAL);
+  function findState(q) { const n = norm(q); return allStates().find(s => s[0].split("|").some(a => norm(a) === n)); }
+
+  // ---------- ख़तरे का % ----------
+  const STORM = { 45:30, 48:30, 65:40, 75:60, 82:40, 95:70, 96:85, 99:90 };
+  function assess(st, d) {
+    const cities = st[2], reasons = [], lines = [], cityRisk = [];
+    cities.forEach((c, i) => {
+      const x = d[i], dl = x.daily, h = x.hourly, n = dl.time.length, cur = x.current, nm = c[0];
+      const sum = (a, b) => { let s = 0; for (let k = a; k < b && k < n; k++) s += dl.precipitation_sum[k] || 0; return s; };
+      const past = sum(0, 2), next = sum(2, 5);
+      let s0 = h.time.findIndex(tt => tt.slice(0,13) >= cur.time.slice(0,13)); if (s0 < 0) s0 = 0;
+      const e0 = Math.min(s0 + 24, h.time.length);
+      const temps = h.temperature_2m.slice(s0, e0), rain = h.precipitation.slice(s0, e0), times = h.time.slice(s0, e0), codes = h.weather_code.slice(s0, e0);
+      const maxT = Math.max.apply(null, temps), minT = Math.min.apply(null, temps);
+      const rain24 = rain.reduce((a, b) => a + (b || 0), 0), peakH = Math.max.apply(null, rain);
+      let r = Math.min(100, Math.max(past, next));
+      if (past >= 100) reasons.push(t().rFloodPast(tr(nm), Math.round(past)));
+      if (next >= 100) reasons.push(t().rFloodNext(tr(nm), Math.round(next)));
+      else if (next >= 50) reasons.push(t().rHeavyNext(tr(nm), Math.round(next)));
+      if (past >= 50 && past < 100) reasons.push(t().rHeavyPast(tr(nm), Math.round(past)));
+      if (peakH >= 20) r = Math.max(r, 60); else if (peakH >= 10) r = Math.max(r, 40);
+      if (STORM[cur.weather_code]) { r = Math.max(r, STORM[cur.weather_code]); reasons.push(t().rNow(tr(nm), describe(cur.weather_code))); }
+      else { for (let k = 0; k < codes.length; k++) if (STORM[codes[k]]) { r = Math.max(r, STORM[codes[k]]); reasons.push(t().rSoon(tr(nm), dayLabel(cur.time, times[k]), hrLabel(times[k]), describe(codes[k]))); break; } }
+      if (maxT >= 40) { r = Math.max(r, Math.min(100, 40 + (maxT - 40) * 12)); reasons.push(t().rHot(tr(nm), maxT)); }
+      if (minT <= 5) { r = Math.max(r, Math.min(100, 40 + (5 - minT) * 8)); reasons.push(t().rCold(tr(nm), minT)); }
+      // शहर की लाइन
+      const parts = [t().lNow(cur.temperature_2m, describe(cur.weather_code))];
+      const wet = []; rain.forEach((v, k) => { if (v >= 0.5) wet.push(k); });
+      if (wet.length) parts.push(t().lRainT(dayLabel(cur.time, times[wet[0]]), hrLabel(times[wet[0]]), dayLabel(cur.time, times[wet[wet.length-1]]), hrLabel(times[wet[wet.length-1]]), Math.round(rain24*10)/10, hrLabel(times[rain.indexOf(peakH)])));
+      if (maxT - cur.temperature_2m >= 2) parts.push(t().lUp(maxT, dayLabel(cur.time, times[temps.indexOf(maxT)]), hrLabel(times[temps.indexOf(maxT)])));
+      else if (cur.temperature_2m - minT >= 2) parts.push(t().lDown(minT, dayLabel(cur.time, times[temps.indexOf(minT)]), hrLabel(times[temps.indexOf(minT)])));
+      lines.push("<b>" + esc(tr(nm)) + "</b>: " + esc(parts.join(". ")) + ".");
+      cityRisk.push(Math.round(r));
+    });
+    return { st: st, d: d, risk: Math.max.apply(null, cityRisk), reasons: reasons, lines: lines };
+  }
+
+  async function fetchState(st) {
+    const cities = st[2];
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + cities.map(c => c[1]).join(",") + "&longitude=" + cities.map(c => c[2]).join(",")
+      + "&current=temperature_2m,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,precipitation,weather_code"
+      + "&daily=precipitation_sum&past_days=2&forecast_days=3&timezone=auto";
+    let d = await fetch(url).then(r => r.json());
+    if (!Array.isArray(d)) d = [d];
+    return assess(st, d);
+  }
+
+  // ख़तरा जितना ज़्यादा, लाल उतना गहरा (हल्का लाल -> ख़ून जैसा)
+  const shade = r => "hsl(0,72%," + Math.round(46 - Math.min(100, r) * 0.28) + "%)";
+  const reasonsHtml = a => a.map(x => '<p>⚠️ ' + esc(x) + '.</p>').join("");
+
+  function rowHtml(r, i) {
+    return '<div class="row" data-i="' + i + '" style="background:' + shade(r.risk) + '"><b>' + esc(tr(r.st[1])) + '</b><span class="p">' + r.risk + '% ' + esc(t().risk) + '</span></div>'
+      + '<div class="detail" id="d' + i + '">' + reasonsHtml(r.reasons.length ? r.reasons : []) + '<div class="cl">' + r.lines.join("<br>") + '</div></div>';
+  }
+  function wireRows() {
+    out.querySelectorAll(".row").forEach(row => row.addEventListener("click", () => {
+      document.getElementById("d" + row.dataset.i).classList.toggle("open");
+    }));
+  }
+
+  // ---------- India / World ----------
+  async function getBig(world) {
+    lastState = null; rerender = null;
+    show("note", t().loadingBig);
+    try {
+      const list = world ? STATES.concat(NEPAL, WATCH) : STATES;
+      const res = await Promise.all(list.map(fetchState));
+      const draw = () => renderBig(res, world);
+      rerender = draw; draw();
+    } catch (e) { show("error", t().neterr); }
+  }
+  function renderBig(res, world) {
+    const jh = res.find(r => r.st[1] === "झारखंड");
+    const watchSet = WATCH.map(w => w[1]), nepal = NEPAL[0][1];
+    const india = res.filter(r => r.st[1] !== "झारखंड" && watchSet.indexOf(r.st[1]) < 0 && r.st[1] !== nepal && r.risk >= 10).sort((a, b) => b.risk - a.risk);
+    const nb = res.filter(r => (watchSet.indexOf(r.st[1]) >= 0 || r.st[1] === nepal) && r.risk >= 10).sort((a, b) => b.risk - a.risk);
+    let html = "";
+    if (jh) {
+      const cls = jh.risk < 10 ? "safe" : jh.risk >= 70 ? "high" : "";
+      html += '<div class="jh ' + cls + '"><h3>' + esc(tr("झारखंड")) + '</h3><div class="pct">' + (jh.risk < 10 ? 0 : jh.risk) + '% ' + esc(t().risk) + '</div>'
+        + (jh.risk < 10 ? '<p>' + esc(t().safe) + '</p>' : reasonsHtml(jh.reasons))
+        + '<div class="cl">' + jh.lines.join("<br>") + '</div></div>';
+    }
+    html += '<h2>' + esc(t().indiaTitle) + '</h2>';
+    if (india.length) html += india.map((r, i) => rowHtml(r, i)).join("") + '<div class="small">' + esc(t().tapState) + '</div>';
+    else html += '<div class="note" style="padding:8px 0">' + esc(t().noOther) + '</div>';
+    if (world) {
+      html += '<h2>' + esc(t().nbTitle) + '</h2>';
+      if (nb.length) html += nb.map((r, i) => rowHtml(r, 100 + i)).join("");
+      else html += '<div class="note" style="padding:8px 0">' + esc(t().nbNone) + '</div>';
+    }
+    html += '<div class="small">' + esc(t().disclaimer) + '</div>';
+    out.className = ""; out.innerHTML = html; wireRows();
+  }
+
+  // ---------- एक राज्य ----------
+  let lastState = null;
+  async function getState(st) {
+    lastState = st; rerender = null;
+    show("note", t().loading);
+    try { const r = await fetchState(st); rerender = () => renderState(r); renderState(r); }
+    catch (e) { show("error", t().neterr); }
+  }
+  function renderState(r) {
+    const st = r.st;
+    let html = '<div class="panel"><div class="place">' + esc(tr(st[1])) + esc(t().cities) + '</div>'
+      + '<div class="pct" style="color:' + (r.risk < 10 ? 'var(--ok)' : 'var(--warn)') + '">' + (r.risk < 10 ? 0 : r.risk) + '% ' + esc(t().risk) + '</div>'
+      + (r.risk < 10 ? '<p>' + esc(t().safe) + '</p>' : reasonsHtml(r.reasons))
+      + '<div class="cl">' + r.lines.join("<br>") + '</div></div>'
+      + '<div class="panel"><div class="scroll"><table><thead><tr><th>' + esc(t().city) + '</th><th>' + esc(t().temp) + '</th><th>' + esc(t().weather) + '</th><th>' + esc(t().wind) + '</th><th>' + esc(t().rain) + '</th></tr></thead><tbody>';
+    st[2].forEach((c, i) => { const w = r.d[i].current;
+      html += "<tr><td><a href='#' class='city' data-i='" + i + "'>" + esc(tr(c[0])) + "</a></td><td><b>" + w.temperature_2m + " °C</b></td><td>" + esc(describe(w.weather_code)) + "</td><td>" + w.wind_speed_10m + " km/h</td><td>" + w.precipitation + " mm</td></tr>"; });
+    html += '</tbody></table></div></div><div class="note" style="padding:0">' + esc(t().tapcity) + '</div><div class="small">' + esc(t().disclaimer) + '</div>';
+    out.className = ""; out.innerHTML = html;
+    out.querySelectorAll("a.city").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const c = st[2][+a.dataset.i];
+      getWeather({ name: c[0], admin1: st[1], country: t().country, latitude: c[1], longitude: c[2], local: true }, true); }));
+  }
+
+  // ---------- एक शहर ----------
+  async function getWeather(city, fromState) {
+    rerender = null; show("note", t().loading);
+    try {
+      let p = city;
+      if (typeof city === "string") {
+        const g = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + LANG + "&name=" + encodeURIComponent(city)).then(r => r.json());
+        if (!g.results || !g.results.length) { show("error", t().notfound); return; }
+        p = g.results[0];
+      }
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.latitude + "&longitude=" + p.longitude
+        + "&current=temperature_2m,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=auto";
+      const d = await fetch(url).then(r => r.json());
+      const draw = () => renderCity(p, d, fromState);
+      rerender = draw; draw();
+    } catch (e) { show("error", t().neterr); }
+  }
+  function renderCity(p, d, fromState) {
+    const c = d.current, nm = p.local ? tr(p.name) : p.name, a1 = p.local ? tr(p.admin1) : p.admin1;
+    let html = (fromState && lastState ? '<p><a href="#" id="back">' + esc(t().back) + ' (' + esc(tr(lastState[1])) + ')</a></p>' : '')
+      + '<div class="panel"><div class="place">' + esc(nm) + (a1 ? ", " + esc(a1) : "") + (p.country ? ", " + esc(p.country) : "") + '</div>'
+      + '<div class="temp">' + c.temperature_2m + ' °C</div><div class="desc">' + esc(describe(c.weather_code)) + '</div>'
+      + '<div class="facts"><span>' + esc(t().wind) + ': <b>' + c.wind_speed_10m + ' km/h</b></span><span>' + esc(t().rain) + ': <b>' + c.precipitation + ' mm</b></span></div></div>';
+    const hourNow = c.time.slice(0, 13);
+    let start = d.hourly.time.findIndex(x => x.slice(0, 13) >= hourNow); if (start < 0) start = 0;
+    html += '<div class="panel scroll"><table><thead><tr><th>' + esc(t().time) + '</th><th>' + esc(t().temp) + '</th><th>' + esc(t().weather) + '</th><th>' + esc(t().rainprob) + '</th></tr></thead><tbody>';
+    for (let i = start; i < start + 12 && i < d.hourly.time.length; i++)
+      html += "<tr><td>" + d.hourly.time[i].replace("T", " ") + "</td><td>" + d.hourly.temperature_2m[i] + " °C</td><td>" + esc(describe(d.hourly.weather_code[i])) + "</td><td>" + d.hourly.precipitation_probability[i] + "%</td></tr>";
+    html += "</tbody></table></div>";
+    out.className = ""; out.innerHTML = html;
+    const b = document.getElementById("back"); if (b) b.addEventListener("click", e => { e.preventDefault(); getState(lastState); });
+  }
+
+  // ---------- पेज ----------
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.getElementById("city").placeholder = t().ph;
+    document.getElementById("go").textContent = t().go;
+    document.getElementById("l-en").className = LANG === "en" ? "on" : "";
+    document.getElementById("l-hi").className = LANG === "hi" ? "on" : "";
+    if (rerender) rerender(); else if (!out.dataset.busy && out.className === "note") out.textContent = t().hint;
+  }
+  const menu = document.getElementById("menu");
+  document.getElementById("gear").addEventListener("click", e => { e.stopPropagation(); menu.classList.toggle("open"); });
+  document.addEventListener("click", () => menu.classList.remove("open"));
+  menu.addEventListener("click", e => e.stopPropagation());
+  document.getElementById("l-en").addEventListener("click", () => { LANG = "en"; menu.classList.remove("open"); applyStatic(); });
+  document.getElementById("l-hi").addEventListener("click", () => { LANG = "hi"; menu.classList.remove("open"); applyStatic(); });
+
+  document.getElementById("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const city = document.getElementById("city").value.trim();
+    if (!city) { show("error", t().empty); return; }
+    if (isWorld(city)) { getBig(true); return; }
+    if (isIndia(city)) { getBig(false); return; }
+    const st = findState(city);
+    if (st) getState(st); else getWeather(city);
+  });
+  applyStatic();
+</script>
+</body>
+</html>
