@@ -52,13 +52,16 @@
   .detail.open { display:block; }
   .detail p { margin:6px 0; }
   .cl { color:var(--muted); }
+  .tb { display:flex; gap:8px; }
+  .mic { padding:8px 10px; font-size:20px; line-height:1; background:transparent; border:1px solid var(--line); color:var(--text); }
+  .mic.on { border-color:var(--ok); box-shadow:0 0 10px 2px rgba(25,224,122,.7); background:rgba(25,224,122,.15); }
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <h1>Weather</h1>
-    <button type="button" class="gear" id="gear" aria-label="Settings" aria-haspopup="true">&#9881;</button>
+    <span class="tb"><button type="button" class="mic" id="mic" aria-label="Voice" title="Voice">&#127908;</button><button type="button" class="gear" id="gear" aria-label="Settings" aria-haspopup="true">&#9881;</button></span>
     <div class="menu" id="menu">
       <button type="button" id="l-en">English</button>
       <button type="button" id="l-hi">हिन्दी</button>
@@ -237,9 +240,30 @@
   }
   function wireRows() {
     out.querySelectorAll(".row").forEach(row => row.addEventListener("click", () => {
-      document.getElementById("d" + row.dataset.i).classList.toggle("open");
+      const dd = document.getElementById("d" + row.dataset.i);
+      dd.classList.toggle("open");
+      if (dd.classList.contains("open")) speakText(plain(row.innerHTML) + ". " + plain(dd.innerHTML));
     }));
   }
+
+  // ---------- आवाज़ (माइक बटन) ----------
+  let SPK = false;
+  const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); };
+  function speakText(txt) {
+    if (!SPK || !txt || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt), lang = LANG === "en" ? "en-IN" : "hi-IN";
+    u.lang = lang;
+    const v = speechSynthesis.getVoices().find(x => x.lang === lang || x.lang.replace("_","-") === lang);
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+  document.getElementById("mic").addEventListener("click", e => {
+    e.stopPropagation(); SPK = !SPK;
+    e.currentTarget.classList.toggle("on", SPK);
+    if (!SPK && window.speechSynthesis) speechSynthesis.cancel();
+    speakText(LANG === "en" ? "Voice on. Tap a place." : "आवाज़ चालू। किसी जगह पर टैप करो।");
+  });
 
   // ---------- India / World ----------
   async function getBig(world) {
@@ -274,6 +298,8 @@
     }
     html += '<div class="small">' + esc(t().disclaimer) + '</div>';
     out.className = ""; out.innerHTML = html; wireRows();
+    const jb = out.querySelector(".jh");
+    if (jb) { jb.style.cursor = "pointer"; jb.addEventListener("click", () => speakText(plain(jb.innerHTML))); }
   }
 
   // ---------- एक राज्य ----------
@@ -297,6 +323,7 @@
     out.className = ""; out.innerHTML = html;
     out.querySelectorAll("a.city").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const c = st[2][+a.dataset.i];
       getWeather({ name: c[0], admin1: st[1], country: t().country, latitude: c[1], longitude: c[2], local: true }, true); }));
+    const fp = out.querySelector(".panel"); if (fp) speakText(plain(fp.innerHTML));
   }
 
   // ---------- एक शहर ----------
@@ -330,6 +357,7 @@
     html += "</tbody></table></div>";
     out.className = ""; out.innerHTML = html;
     const b = document.getElementById("back"); if (b) b.addEventListener("click", e => { e.preventDefault(); getState(lastState); });
+    const cp = out.querySelector(".panel"); if (cp) speakText(plain(cp.innerHTML));
   }
 
   // ---------- पेज ----------
