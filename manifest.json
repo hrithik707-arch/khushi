@@ -1,7 +1,7 @@
 {
-  "name": "Khushi DS · Neural Interface",
-  "short_name": "Khushi DS",
-  "description": "Khushi DS, Hindi AI voice assistant",
+  "name": "Khushi AI · Neural Interface",
+  "short_name": "Khushi AI",
+  "description": "Khushi AI, Hindi AI voice assistant",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
