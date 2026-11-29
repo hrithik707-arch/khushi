@@ -1,5 +1,5 @@
 // Khushi DS service worker: app files network-first (taaki update turant mile), offline me cache.
-const C='khushi-ds-v1.2.0';
+const C='khushi-ds-v1.4.0';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
