@@ -74,8 +74,19 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%);col
 .top .stat{cursor:pointer}
 .logo.mini{border:0;box-shadow:none;border-radius:0;position:relative;display:block}.logo.mini .ell{inset:30% 0}.logo.mini .eye{width:38%;margin:-19% 0 0 -19%;opacity:.9}
 .vb label{font-size:10px;color:var(--gd);display:block;margin-top:4px}.vb input[type=range]{width:100%;margin:2px 0 4px}.vb .vh{font-size:11px;color:var(--ac);margin-top:8px;letter-spacing:.15em}.vb button{margin-top:6px;padding:6px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}
+
+#perm{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);place-content:center;justify-items:center;gap:12px;text-align:center;z-index:10}
+#perm.show{display:grid!important}
+#perm .pr{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(340px,86vw);padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--pn)}
+#perm .pr button{padding:7px 16px;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);border-radius:99px;font-size:12px}
+#perm .pr button.ok{background:var(--ac);color:#fff}
+#perm #pgo{margin-top:8px;padding:13px 34px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:99px;font-size:15px;letter-spacing:.2em;box-shadow:0 0 20px rgba(var(--rgb),.4)}
+#camBg{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;opacity:.55;filter:brightness(.7) saturate(1.1);transform:scaleX(-1);z-index:0;pointer-events:none}
+.C>*:not(#camBg){position:relative;z-index:1}
+.C.hascam .stage{filter:drop-shadow(0 0 18px rgba(0,0,0,.7))}
+.stat.lock{cursor:default}
 </style></head><body>
-<div id="wake"><div class="logo"><i></i></div><b class="mono" style="font-size:30px">KHUSHI DS</b><span style="color:var(--mu)">Neural Interface v8.9.9</span><input id="pw" type="password" placeholder="PASSWORD" autocomplete="off"><button id="go" class="mono">LOGIN</button><small id="pe" style="color:#ff6b6b;min-height:14px"></small></div>
+<div id="wake"><div class="logo"><i></i></div><b class="mono" style="font-size:30px">KHUSHI DS</b><span style="color:var(--mu)">Neural Interface v8.9.9</span><input id="pw" type="password" placeholder="PASSWORD" autocomplete="off"><button id="go" class="mono">LOGIN</button><button id="rs" class="mono" type="button" style="padding:9px 22px;font-size:13px;box-shadow:none;background:transparent">RESET</button><div id="rsb" style="display:none;gap:10px;justify-items:center"><input id="rs_old" type="password" placeholder="OLD PASSWORD" autocomplete="off"><input id="rs_new" type="password" placeholder="NEW PASSWORD" autocomplete="off" style="display:none"><button id="rs_go" class="mono" type="button" style="padding:11px 26px;font-size:14px">NEXT</button></div><small id="pe" style="color:#ff6b6b;min-height:14px"></small></div><div id="perm" style="display:none"><div class="logo"><i></i></div><b class="mono" style="font-size:24px">PERMISSIONS</b><span style="color:var(--mu);font-size:13px">Jo allow karoge wahi Khushi use karegi</span><div class="pr"><span>📷 CAMERA</span><button class="mono" type="button" data-p="cam">ALLOW</button></div><div class="pr"><span>🖼 PHOTOS</span><button class="mono" type="button" data-p="photo">ALLOW</button></div><div class="pr"><span>🎬 VIDEOS</span><button class="mono" type="button" data-p="video">ALLOW</button></div><div class="pr"><span>🎵 MUSIC</span><button class="mono" type="button" data-p="music">ALLOW</button></div><button id="pgo" class="mono" type="button">CONTINUE</button><small id="pst" style="color:var(--mu);min-height:14px"></small></div>
 <div style="display:none"><u id="uV"></u><u id="uC"></u><u id="uE"></u><span id="mV"></span><span id="mC"></span><span id="mM"></span></div>
 <div class="app" id="app">
 <div class="top pn">
@@ -92,7 +103,7 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%);col
 <div class="pn"><h3>MEMORY USAGE</h3><div class="row"><span>SENT</span><span id="snt">0 KB</span></div><div class="row"><span>RECEIVED</span><span id="rcv">0 KB</span></div></div>
 <div class="vs" style="display:none"><div id="fv" class="fv"></div><select id="vsel"></select><input id="vp" type="range" min=".4" max="2" step=".05" value="1.25"><input id="vr" type="range" min=".6" max="1.6" step=".05" value=".95"><button id="vtest">PREVIEW</button></div>
 </div>
-<div class="C" id="C">
+<div class="C" id="C"><video id="camBg" autoplay playsinline muted></video>
 <div class="stage"><div class="ring"></div><div class="ring b"></div><canvas id="cv"></canvas><div class="ell"></div><div class="eye"></div>
 <div class="name"><b id="pn">KHUSHI</b><small class="mono">NEURAL CORE</small></div></div>
 <div class="on-pill mono">SYSTEM ONLINE</div>
@@ -120,10 +131,10 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%);col
 <div><label class="mono">AUTO DETECT 1 🔍 <i class="dot" id="d_auto"></i></label><input id="k_auto" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key (Gemini / ChatGPT / Claude / Groq), app khud pehchan lega</small></div>
 <div><label class="mono">AUTO DETECT 2 🔍 <i class="dot" id="d_auto2"></i></label><input id="k_auto2" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key, app khud pehchan lega</small></div>
 <div><label class="mono">AUTO DETECT 3 🔍 <i class="dot" id="d_auto3"></i></label><input id="k_auto3" type="password" placeholder="auto key" autocomplete="off"><small>Koi bhi AI key, app khud pehchan lega</small></div>
-</div><h3 style="margin:12px 0 8px">VOICE API · do voice</h3><div class="api"><div><label class="mono">🎙 KHUSHI VOICE <i class="dot" id="d_vk_khushi"></i></label><input id="k_vk_khushi" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_khushi" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Khushi ki voice ki API key aur Voice ID dalo</small></div><div><label class="mono">🎙 VENOM VOICE <i class="dot" id="d_vk_venom"></i></label><input id="k_vk_venom" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_venom" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Venom ki voice ki API key aur Voice ID dalo</small></div></div><h3 style="margin:12px 0 8px">PASSWORD BADLO</h3><div class="api"><div><label class="mono">🔒 LOGIN PASSWORD</label><input id="pw_old" type="password" placeholder="purana password" autocomplete="off"><input id="pw_new" type="password" placeholder="naya password (kam se kam 4 akshar)" autocomplete="off" style="margin-top:5px"><button id="pw_btn" style="margin-top:6px;padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px">BADLO</button><small id="pw_st">Pehli baar ka password: Khushi7</small></div></div><div class="abt"><button id="ksave">SAVE</button><button id="ktest">TEST AI</button><span id="kst">Keys sirf is device ke browser me save hoti hain</span></div></div>
+</div><h3 style="margin:12px 0 8px">VOICE API · do voice</h3><div class="api"><div><label class="mono">🎙 KHUSHI VOICE <i class="dot" id="d_vk_khushi"></i></label><input id="k_vk_khushi" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_khushi" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Khushi ki voice ki API key aur Voice ID dalo</small></div><div><label class="mono">🎙 VENOM VOICE <i class="dot" id="d_vk_venom"></i></label><input id="k_vk_venom" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_venom" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Venom ki voice ki API key aur Voice ID dalo</small></div></div><h3 style="margin:12px 0 8px">PASSWORD BADLO</h3><div class="api"><div><label class="mono">🔒 LOGIN PASSWORD</label><input id="pw_old" type="password" placeholder="purana password" autocomplete="off"><input id="pw_new" type="password" placeholder="naya password (kam se kam 4 akshar)" autocomplete="off" style="margin-top:5px"><button id="pw_btn" style="margin-top:6px;padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px">BADLO</button><small id="pw_st"></small></div></div><div class="abt"><button id="ksave">SAVE</button><button id="ktest">TEST AI</button><span id="kst">Keys sirf is device ke browser me save hoti hain</span></div></div>
 </div>
 <script>
-const VER='1.4.0';
+const VER='1.5.0';
 const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)];
 // clock (12 hour)
 setInterval(()=>{const d=new Date();const tp=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).split(' ');$('ck').innerHTML=tp[0]+'<span style="font-size:13px"> '+(tp[1]||'')+'</span>';$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},500);
@@ -213,13 +224,13 @@ setInterval(()=>{if(micDeny&&Date.now()-micDeny<8000)return;if(vm&&!lis&&!recBus
 async function keepAwake(){try{if(vm&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)camOff()}else if(vm){keepAwake();setTimeout(listen,500)}});
 addEventListener('focus',()=>{if(vm)setTimeout(listen,500)});
-async function camOn(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').style.display='block';$('uC').textContent='ACTIVE';$('uC').className='';$('bc').classList.add('on');return true}catch(e){return false}}
-function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').style.display='none';$('uC').textContent='STANDBY';$('uC').className='off';$('bc').classList.remove('on')}
+async function camOn(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').style.display='none';$('camBg').srcObject=stream;$('camBg').style.display='block';$('C').classList.add('hascam');$('uC').textContent='ACTIVE';$('uC').className='';$('bc').classList.add('on');return true}catch(e){return false}}
+function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').style.display='none';$('camBg').style.display='none';$('camBg').srcObject=null;$('C').classList.remove('hascam');$('uC').textContent='STANDBY';$('uC').className='off';$('bc').classList.remove('on')}
 const h=(s,r)=>r.test(s);
 async function rules(raw){const t=raw.trim();if(!t)return;add(t,true);const s=t.toLowerCase();
 if(h(s,/yaad rakh|save kar|remember/)){const c=t.replace(/khushi|is baat ko|isse|yaad rakhna|yaad rakho|yaad rakh|save kar lo|save kar|remember this|remember|[,.!]/gi,' ').replace(/\s+/g,' ').trim();if(c){mem.push({text:c,at:new Date().toISOString()});save();renderMem()}return say('Haan Veer, yaad rakh liya, bhoolungi nahi 💕')}
 if(h(s,/kya yaad hai|what do you remember/))return say(mem.length?'Veer, tumne ye yaad rakhne ko bola tha: '+mem.map(x=>x.text).join(', ')+'.':'Veer, tumne abhi tak kuch yaad rakhne ko nahi bola hai.');
-if(h(s,/call band|call off|chat pe/)){setVoice(false);return say('Theek hai Veer, ab chat me baat karenge 💕')}
+if(h(s,/call band|call off|chat pe/)){return say('Veer, chat aur voice dono hamesha on rehte hain 💕')}
 if(h(s,/call pe|call par|voice call/)){setVoice(true);return say('Ji Veer, ab hum call pe hain. Bolo na, main sun rahi hu 😊')}
 if(h(s,/camera off|camera band/)){camOff();return say('Camera band kar diya Veer.')}
 if(h(s,/camera on|camera chalu|camera kholo|camera khol|camera start/)){const ok=await camOn();return say(ok?'Camera on kar diya Veer. Ab main tumhe dekh rahi hu 😍':'Veer, camera ki permission nahi mili. Browser me allow kar do na.')}
@@ -307,8 +318,8 @@ fillFV();
 $('C').onclick=()=>{if(moved){moved=false;return}if(lis){try{rec.abort()}catch(e){}return}spk=true;awakeUntil=Date.now()+25000;listen()};
 $('bs').onclick=send;$('in').onkeydown=e=>{if(e.key==='Enter')send()};
 $('bm').onclick=()=>{renderMem();$('mis').scrollIntoView({behavior:'smooth',block:'center'})};
-$('bc').onclick=()=>stream?(camOff(),add('Camera band.',false)):handle('Khushi camera on karo');
-$('bv').onclick=()=>vm?(setVoice(false),add('Voice call band.',false)):handle('Khushi call pe baat karo');
+$('bc').onclick=()=>{if(stream){camOff();add('Camera band.',false)}else add('Veer, camera sirf bolkar chalu hoga. Bolo: Khushi camera on karo.',false)};
+$('bv').onclick=()=>{if(!vm)setVoice(true)};
 
 // ===== v1.3: wake word, morning brief, alarms, saved chat =====
 let wakeOn=localStorage.getItem('khushi_wake')!=='0',awakeUntil=0,ringing=false,ringT=null,AC=null;
@@ -361,16 +372,24 @@ $('ri').onkeydown=e=>{if(e.key==='Enter')$('ra').onclick()};
 
 // ===== v1.4 =====
 function pwOk(v){const c=localStorage.getItem('khushi_pw');return c?v===c:v.toLowerCase()==='khushi7'}
+$('rs').onclick=()=>{$('rsb').style.display='grid';$('rs').style.display='none';$('rs_old').focus();$('pe').textContent=''};
+$('rs_go').onclick=()=>{const st=$('pe');if($('rs_new').style.display==='none'){if(!pwOk($('rs_old').value.trim()))return st.textContent='Old password galat hai';$('rs_old').style.display='none';$('rs_new').style.display='';$('rs_new').focus();$('rs_go').textContent='SAVE';st.textContent='Ab naya password daalo'}else{const n=$('rs_new').value.trim();if(n.length<4)return st.textContent='Naya password kam se kam 4 akshar ka rakho';try{localStorage.setItem('khushi_pw',n)}catch(e){}$('rs_old').value=$('rs_new').value='';$('rs_old').style.display='';$('rs_new').style.display='none';$('rs_go').textContent='NEXT';$('rsb').style.display='none';$('rs').style.display='';st.style.color='#7dff9a';st.textContent='Password save ho gaya ✔';setTimeout(()=>{st.style.color='#ff6b6b'},3000)}};
 $('pw_btn').onclick=()=>{const o=$('pw_old').value.trim(),n=$('pw_new').value.trim(),st=$('pw_st');if(!pwOk(o))return st.textContent='Purana password galat hai';if(n.length<4)return st.textContent='Naya password kam se kam 4 akshar ka rakho';try{localStorage.setItem('khushi_pw',n)}catch(e){}$('pw_old').value=$('pw_new').value='';st.textContent='Password badal gaya ✔'};
 const VSD={khushi:{v:1,p:1.25,r:.95},venom:{v:1,p:.6,r:.95}};
 function VS(p){try{return Object.assign({},VSD[p],JSON.parse(localStorage.getItem('kvs_'+p)||'{}'))}catch(e){return VSD[p]}}
 (function(){const b=$('vbox');[['khushi','KHUSHI KI AAWAZ'],['venom','VENOM KI AAWAZ']].forEach(([p,n])=>{const w=document.createElement('div'),cur=VS(p);w.innerHTML='<div class="vh">'+n+'</div>';
-[['v','VOLUME · आवाज़',0,1,.05],['p','PITCH · पतली / भारी',.4,2,.05],['r','SPEED · धीरे / तेज़',.6,1.6,.05]].forEach(([k,l,mn,mx,st])=>{const lb=document.createElement('label'),i=document.createElement('input');lb.textContent=l;i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=cur[k];i.oninput=()=>{const c=VS(p);c[k]=+i.value;try{localStorage.setItem('kvs_'+p,JSON.stringify(c))}catch(e){}};w.append(lb,i)});
+[['v','VOLUME',0,1,.05],['p','PITCH',.4,2,.05],['r','SPEED',.6,1.6,.05]].forEach(([k,l,mn,mx,st])=>{const lb=document.createElement('label'),i=document.createElement('input');lb.textContent=l;i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=cur[k];i.oninput=()=>{const c=VS(p);c[k]=+i.value;try{localStorage.setItem('kvs_'+p,JSON.stringify(c))}catch(e){}};w.append(lb,i)});
 const bt=document.createElement('button');bt.textContent='PREVIEW';bt.onclick=()=>{const o=persona;persona=p;speak(p=='venom'?'Hum Venom hain, Veer.':'Hello Veer, main Khushi hu.');persona=o};w.appendChild(bt);b.appendChild(w)})})();
-setInterval(()=>{$('dO').className='d'+(navigator.onLine?' on':'');$('dV').className='d'+(vm?' on':'');$('dC').className='d'+(vm?'':' on');$('dM').className='d'+(stream?' on':'')},500);
-$('pVo').onclick=()=>{if(!vm)$('bv').click()};$('pCh').onclick=()=>{if(vm)$('bv').click()};$('pCa').onclick=()=>$('bc').click();
+setInterval(()=>{$('dO').className='d'+(navigator.onLine?' on':'');$('dV').className='d on';$('dC').className='d on';$('dM').className='d'+(stream?' on':'')},500);
+$('pVo').onclick=()=>{if(!vm)$('bv').click()};$('pCh').onclick=()=>{};$('pCa').onclick=()=>{if(stream)$('bc').click()};
 // login
-function login(){if(pwOk($('pw').value.trim())){$('wake').style.display='none';$('pw').value='';setVoice(true);greet();dots();chkUpd();try{window.Notification&&Notification.permission=='default'&&Notification.requestPermission()}catch(e){}}else $('pe').textContent='Galat password, Veer. Dobara try karo.'}
+function enterApp(){$('perm').classList.remove('show');setVoice(true);greet();dots();chkUpd();try{window.Notification&&Notification.permission=='default'&&Notification.requestPermission()}catch(e){}}
+function login(){if(pwOk($('pw').value.trim())){$('wake').style.display='none';$('pw').value='';$('perm').classList.add('show')}else $('pe').textContent='Galat password, Veer. Dobara try karo.'}
+window.PERM={cam:0,photo:0,video:0,music:0};
+document.querySelectorAll('#perm .pr button').forEach(b=>b.onclick=async()=>{const k=b.dataset.p,st=$('pst');
+if(k==='cam'){try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop());PERM.cam=1;b.textContent='ALLOWED ✔';b.classList.add('ok');st.textContent='Camera allow ho gaya. Chalu sirf bolne par hoga.'}catch(e){st.textContent='Camera allow nahi hua. Browser settings me allow karo.'}return}
+const acc={photo:'image/*',video:'video/*',music:'audio/*'}[k],i=document.createElement('input');i.type='file';i.accept=acc;i.multiple=true;i.onchange=async()=>{if(!i.files.length)return;PERM[k]=1;b.textContent='ALLOWED ✔';b.classList.add('ok');st.textContent=i.files.length+' file allow ki';try{for(const f of i.files)await dbx('add',{t:k,n:f.name,b:f})}catch(e){}try{renderMedia()}catch(e){}};i.click()});
+$('pgo').onclick=enterApp;
 $('go').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
 // in-app update
 async function chkUpd(){if(!/^https?:/.test(location.protocol))return;try{const j=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER){$('upd').textContent='⬆ UPDATE '+j.v;$('upd').style.display='';if(window.upN!==j.v){window.upN=j.v;add('Veer, naya update aaya hai ('+j.v+'). Upar UPDATE button dabao.',false)}}}catch(e){}}
