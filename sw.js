@@ -1,4 +1,4 @@
-const C='khushi-v2.2.0';
+const C='khushi-v2.3.0';
 const A=['./','index.html','weather.html','manifest.json','icon-192.png','icon-512.png','icon-512-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

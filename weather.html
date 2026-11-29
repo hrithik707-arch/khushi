@@ -60,7 +60,7 @@
 <body>
 <main>
   <div class="top">
-    <h1>Weather</h1>
+    <span style="display:flex;align-items:center;gap:10px"><button type="button" id="bk" aria-label="Back" title="Back" style="width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--text);font-size:20px;line-height:1">&larr;</button><h1>Weather</h1></span>
     <span class="tb"><button type="button" class="mic" id="mic" aria-label="Voice" title="Voice">&#127908;</button><button type="button" class="gear" id="gear" aria-label="Settings" aria-haspopup="true">&#9881;</button></span>
     <div class="menu" id="menu">
       <button type="button" id="l-en">English</button>
@@ -386,6 +386,8 @@
     if (st) getState(st); else getWeather(city);
   });
   applyStatic();
+
+  document.getElementById('bk').onclick=function(){try{window.close()}catch(e){}setTimeout(function(){if(history.length>1)history.back();else location.href='index.html'},150)};
 </script>
 </body>
 </html>
