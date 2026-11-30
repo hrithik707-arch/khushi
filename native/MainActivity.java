@@ -34,6 +34,8 @@ public class MainActivity extends BridgeActivity {
         pl.add(Manifest.permission.RECORD_AUDIO);
         pl.add(Manifest.permission.READ_CONTACTS);
         pl.add(Manifest.permission.CALL_PHONE);
+        pl.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        pl.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         if (android.os.Build.VERSION.SDK_INT >= 33) pl.add(Manifest.permission.POST_NOTIFICATIONS);
         String[] perms = pl.toArray(new String[0]);
         boolean need = false;
@@ -43,6 +45,11 @@ public class MainActivity extends BridgeActivity {
         // WebView ko camera/mic ka access do (getUserMedia)
         WebView wv = getBridge().getWebView();
         wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        // Do ungli se pinch zoom in/out aur khiskana (left/right/up/down)
+        wv.getSettings().setSupportZoom(true);
+        wv.getSettings().setBuiltInZoomControls(true);
+        wv.getSettings().setDisplayZoomControls(false);
+        wv.getSettings().setUseWideViewPort(true);
         wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {

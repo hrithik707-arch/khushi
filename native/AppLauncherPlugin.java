@@ -98,8 +98,19 @@ public class AppLauncherPlugin extends Plugin {
     private PluginCall speakCall = null;
     private String curUtt = "";
 
+    // v2.9.2: bubble ke time service ne jo suna wo JS tak bhejta hai
+    static AppLauncherPlugin self;
+    static void bgHeard(String t) {
+        AppLauncherPlugin p = self;
+        if (p == null) return;
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("text", t);
+        p.notifyListeners("bgHeard", o);
+    }
+
     @Override
     public void load() {
+        self = this;
         tts = new TextToSpeech(getContext(), new TextToSpeech.OnInitListener() {
             @Override public void onInit(int status) { ttsReady = (status == TextToSpeech.SUCCESS); }
         });
@@ -112,6 +123,7 @@ public class AppLauncherPlugin extends Plugin {
     }
 
     private synchronized void finishSpeak(String id, String err) {
+        BubbleService.resumeListen();
         if (speakCall != null && id != null && id.equals(curUtt)) {
             PluginCall c = speakCall;
             speakCall = null;
@@ -141,6 +153,7 @@ public class AppLauncherPlugin extends Plugin {
             curUtt = "k" + System.nanoTime();
             speakCall = call;
         }
+        BubbleService.pauseListen();
         int res = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, curUtt);
         if (res != TextToSpeech.SUCCESS) { finishSpeak(curUtt, "tts speak failed"); }
     }
@@ -430,6 +443,23 @@ public class AppLauncherPlugin extends Plugin {
     @PluginMethod
     public void notifAccessAsk(PluginCall call) {
         Intent i = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    // ===== v2.9.1: app ki apni Notifications ON/OFF page =====
+    @PluginMethod
+    public void appNotifOn(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("on", androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void askAppNotif(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+        i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);
         call.resolve();

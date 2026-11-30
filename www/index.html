@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>KHUSHI AI · Neural Interface</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#080204"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="capacitor.js"></script><script src="capacitor-speech-shim.js"></script>
@@ -185,7 +185,7 @@ html,body{width:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transp
 </div><h3 style="margin:12px 0 8px">VOICE API · do voice</h3><div class="api"><div><label class="mono">🎙 KHUSHI VOICE <i class="dot" id="d_vk_khushi"></i></label><input id="k_vk_khushi" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_khushi" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Khushi ki voice ki API key aur Voice ID dalo</small></div><div><label class="mono">🎙 VENOM VOICE <i class="dot" id="d_vk_venom"></i></label><input id="k_vk_venom" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_venom" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Venom ki voice ki API key aur Voice ID dalo</small></div></div><div class="abt"><button id="ksave">SAVE</button><button id="ktest">TEST AI</button><span id="kst">Keys sirf is device ke browser me save hoti hain</span></div></div>
 </div>
 <script>
-const VER='2.9.0';
+const VER='2.9.1';
 const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)];
 // clock (12 hour)
 setInterval(()=>{const d=new Date();const tp=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).split(' ');$('ck').innerHTML=tp[0]+'<span style="font-size:13px"> '+(tp[1]||'')+'</span>';$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},500);
@@ -448,7 +448,7 @@ const m=autoMap();m[sig(k)]=r;try{localStorage.setItem('k_auto_map',JSON.stringi
 async function models(p,k){const r=await ping(p,k);const j=await r.json();if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||r.status);
 if(p=='gemini')return(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/',''));
 return(j.data||[]).map(x=>x.id)}
-function pick(p,ids){const bad=/embed|whisper|tts|audio|image|dall|moderation|guard|rerank|vision|realtime|transcri|speech|stable|sdxl|flux/i;
+function pickModels(p,ids){const bad=/embed|whisper|tts|audio|image|dall|moderation|guard|rerank|vision|realtime|transcri|speech|stable|sdxl|flux/i;
 const c=ids.filter(i=>!bad.test(i));let out=[];
 if(p=='openrouter')out=c.filter(i=>/:free$/.test(i)).slice(0,3);
 else[/haiku/,/flash(?!.*(lite|live|thinking))/,/mini/,/small/,/instant|8b|lite/,/70b|llama/,/./].forEach(r=>c.filter(i=>r.test(i)).forEach(i=>{if(!out.includes(i))out.push(i)}));
@@ -483,7 +483,7 @@ const msgs=[...hist.slice(-6),{role:'user',content:text}];
 const ck='k_model_'+p,cached=localStorage.getItem(ck);let last;
 for(let round=0;round<2;round++){let cands;
 if(round==0)cands=cached?[cached]:[(PROV[p]&&PROV[p].m)||DEFM[p]].filter(Boolean);
-else{try{localStorage.removeItem(ck)}catch(e){}try{cands=pick(p,await models(p,k)).filter(x=>x!=cached)}catch(e){throw last||e}}
+else{try{localStorage.removeItem(ck)}catch(e){}try{cands=pickModels(p,await models(p,k)).filter(x=>x!=cached)}catch(e){throw last||e}}
 for(const m of cands){try{const a=await llmCall(p,k,m,ctx,msgs);try{localStorage.setItem(ck,m)}catch(e){}return a}
 catch(e){last=e;if(e.status==401||/incorrect api key|invalid api key|api key not valid|invalid x-api-key/i.test(e.message))throw e}}}
 throw last||new Error('koi model nahi chala')}

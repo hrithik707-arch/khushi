@@ -4,7 +4,7 @@
   "description": "Khushi AI, Hindi AI voice assistant",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#080204",
   "theme_color": "#080204",

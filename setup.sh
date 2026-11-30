@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Khushi AI v2.9  -  poora setup ek hi script me (Git Bash me chalao: ./setup.sh)
+# Khushi AI v2.9.2  -  poora setup ek hi script me (Git Bash me chalao: ./setup.sh)
 set -e
 npm install
 [ -d android ] || npx cap add android
@@ -7,7 +7,7 @@ npm install
 M=android/app/src/main/AndroidManifest.xml
 J=android/app/src/main/java/com/khushi/ai
 add_perm(){ grep -q "$1" $M || sed -i "s#<application#<uses-permission android:name=\"android.permission.$1\" />\n    <application#" $M; }
-for p in RECORD_AUDIO CAMERA MODIFY_AUDIO_SETTINGS INTERNET SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS QUERY_ALL_PACKAGES WAKE_LOCK ACCESS_NOTIFICATION_POLICY RECEIVE_BOOT_COMPLETED SCHEDULE_EXACT_ALARM READ_CONTACTS CALL_PHONE; do add_perm $p; done
+for p in RECORD_AUDIO CAMERA MODIFY_AUDIO_SETTINGS INTERNET SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS QUERY_ALL_PACKAGES WAKE_LOCK ACCESS_NOTIFICATION_POLICY RECEIVE_BOOT_COMPLETED SCHEDULE_EXACT_ALARM READ_CONTACTS CALL_PHONE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do add_perm $p; done
 
 # Bubble service, singleTask, portrait
 grep -q BubbleService $M || sed -i 's#</application>#    <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="microphone" />\n    </application>#' $M

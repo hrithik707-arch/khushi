@@ -1,4 +1,4 @@
-// Khushi v2.9 patch (+ youtube "latest")
+// Khushi v2.9.1 patch (+ youtube "latest", + khulte hi zaroori permission pages)
 // Galti hone par sirf EK baar bolegi; dobara tabhi jab aap poochho ("galti kya thi").
 (function(){
   var N=(typeof NAT!=='undefined')?NAT:null;
@@ -382,4 +382,91 @@
       return oldHandle(raw);
     };
   }
+})();
+
+// ===== v2.9.1: app khulte hi zaroori permission pages seedhe khol do =====
+// Ek ek karke: app Notifications, Accessibility, Notification access (WhatsApp padhna), Do Not Disturb.
+// Jo pehle se ON hai use chhod deti hai. Har page din me sirf ek baar kholti hai.
+(function(){
+  var N=(typeof NAT!=='undefined')?NAT:null;
+  if(!N||!N.askAccess||!N.calcEnabled)return; // sirf Android app me
+  var running=false;
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function day(){return new Date().toDateString()}
+  function doneToday(k){try{return localStorage.getItem(k)===day()}catch(e){return false}}
+  function mark(k){try{localStorage.setItem(k,day())}catch(e){}}
+  function away(){return new Promise(function(res){
+    var gone=document.visibilityState==='hidden',done=false,to;
+    function fin(){if(done)return;done=true;document.removeEventListener('visibilitychange',h);clearTimeout(to);setTimeout(res,1200)}
+    function h(){if(document.visibilityState==='hidden')gone=true;else if(gone)fin()}
+    document.addEventListener('visibilitychange',h);
+    to=setTimeout(function(){if(!gone)fin()},10000);
+  })}
+  var STEPS=[
+    {k:'k_su_notif',need:'appNotifOn',ask:'askAppNotif',chk:function(){return N.appNotifOn().then(function(r){return r.on})},
+     msg:'Veer, Khushi AI ki Notifications band hain. Abhi us page par le chalti hu, wahan ON kar do.'},
+    {k:'k_su_acc',need:'calcEnabled',ask:'askAccess',chk:function(){return N.calcEnabled().then(function(r){return r.on})},
+     msg:'Veer, Accessibility me Khushi AI ko ON karo, tabhi YouTube, WhatsApp aur settings wale kaam honge. Abhi page khol rahi hu.'},
+    {k:'k_su_wa',need:'waInbox',ask:'notifAccessAsk',chk:function(){return N.waInbox().then(function(r){return r.access})},
+     msg:'Veer, Notification access me Khushi AI ko ON karo, tabhi WhatsApp ke message padh paungi. Abhi page khol rahi hu.'},
+    {k:'k_su_dnd',need:'dndStatus',ask:'dndAskAccess',chk:function(){return N.dndStatus().then(function(r){return r.access})},
+     msg:'Veer, Do Not Disturb access me Khushi AI ko ON karo, tabhi raat ko phone apne aap silent hoga. Abhi page khol rahi hu.'}
+  ];
+  async function run(){
+    if(running)return;running=true;
+    try{
+      for(var i=0;i<STEPS.length;i++){
+        var S=STEPS[i];
+        try{
+          if(!N[S.need]||!N[S.ask])continue;
+          if(doneToday(S.k))continue;
+          if(await S.chk())continue;
+          mark(S.k);
+          try{say(S.msg)}catch(e){}
+          await wait(5500);
+          var back=away();
+          await N[S.ask]();
+          await back;
+        }catch(e){}
+      }
+    }finally{running=false}
+  }
+  if(typeof enterApp==='function'){
+    var oldEnter=enterApp;
+    enterApp=function(){
+      var r=oldEnter.apply(this,arguments);
+      setTimeout(run,9000);
+      return r;
+    };
+  }
+})();
+
+// ===== v2.9.2: bubble chalu ho to app peeche jaane par bhi "Khushi" sunna =====
+(function(){
+  var N=(typeof NAT!=='undefined')?NAT:null;
+  if(!N||!N.addListener)return;
+  window.BG=false;
+  // BG me app ka apna sunna band (native service sun rahi hai)
+  var l0=listen;
+  listen=function(){if(window.BG)return;return l0.apply(this,arguments)};
+  // minimize ke baad BG chalu (jab bubble sach me ban sake)
+  var g0=goMinimize;
+  goMinimize=async function(){
+    var r=await g0();
+    try{if(r&&(await N.canOverlay()).granted)window.BG=true}catch(e){}
+    return r;
+  };
+  // app wapas saamne aate hi BG band, apna sunna phir chalu
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&window.BG){window.BG=false;setTimeout(function(){try{listen()}catch(e){}},600)}
+  });
+  // native se suna hua text: sirf naam bolne par (ya 25 sec ki baatcheet me) jawab
+  N.addListener('bgHeard',function(e){
+    try{
+      var x=((e&&e.text)||'').trim();
+      if(!x||!window.BG)return;
+      if(typeof WK==='function'&&!WK().test(x)&&Date.now()>=awakeUntil)return;
+      gate(x);
+    }catch(err){}
+  });
 })();

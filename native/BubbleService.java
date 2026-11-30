@@ -20,6 +20,15 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.graphics.BitmapFactory;
 import android.graphics.Bitmap;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
 
 // Minimize karne par sirf arc reactor ka floating bubble dikhata hai.
 // Bubble par tap = Khushi wapas full screen. Drag karke kahin bhi rakh sakte ho.
@@ -27,12 +36,65 @@ public class BubbleService extends Service {
     private WindowManager wm;
     private View bubble;
 
+    // ===== v2.9.2: bubble ke time peeche bhi sunna =====
+    private static BubbleService inst;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private SpeechRecognizer sr;
+    private boolean stopped = true, paused = false, on = false;
+
+    static void pauseListen() {
+        final BubbleService s = inst;
+        if (s != null) s.h.post(new Runnable() { public void run() { s.paused = true; s.killSr(); } });
+    }
+    static void resumeListen() {
+        final BubbleService s = inst;
+        if (s != null) s.h.postDelayed(new Runnable() { public void run() { s.paused = false; s.startSr(); } }, 700);
+    }
+    private void again(long ms) {
+        h.postDelayed(new Runnable() { public void run() { startSr(); } }, ms);
+    }
+    private void killSr() {
+        on = false;
+        if (sr != null) { try { sr.cancel(); sr.destroy(); } catch (Exception e) { } sr = null; }
+    }
+    private void startSr() {
+        if (stopped || paused || on) return;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
+        try {
+            sr = SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle b) { }
+                public void onBeginningOfSpeech() { }
+                public void onRmsChanged(float v) { }
+                public void onBufferReceived(byte[] b) { }
+                public void onEndOfSpeech() { }
+                public void onPartialResults(Bundle b) { }
+                public void onEvent(int t, Bundle b) { }
+                public void onError(int e) { killSr(); again(e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 1500 : 400); }
+                public void onResults(Bundle b) {
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    killSr();
+                    if (r != null && !r.isEmpty() && r.get(0) != null && !r.get(0).trim().isEmpty()) AppLauncherPlugin.bgHeard(r.get(0));
+                    again(400);
+                }
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            on = true;
+            sr.startListening(i);
+        } catch (Exception e) { killSr(); again(2000); }
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         startAsForeground();
         showBubble();
+        inst = this; stopped = false; startSr();
         return START_STICKY;
     }
 
@@ -115,6 +177,7 @@ public class BubbleService extends Service {
     public void onDestroy() {
         if (bubble != null && wm != null) { try { wm.removeView(bubble); } catch (Exception e) {} }
         bubble = null;
+        stopped = true; inst = null; killSr();
         super.onDestroy();
     }
 }
