@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KHUSHI AI · Neural Interface</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#080204"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script src="capacitor.js"></script><script src="capacitor-speech-shim.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080204;--bg2:#2a060d;--rgb:255,42,69;--pnr:30,6,10;--tr:#3a1015;--pn:rgba(var(--pnr),.72);--bd:rgba(var(--rgb),.35);--ac:#ff2a45;--gd:#e8a24a;--tx:#f5e6e8;--mu:#a47c80}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%);color:var(--tx);font-family:"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow-x:hidden}
+.app{min-height:100%;display:grid;grid-template-columns:290px 1fr 290px;grid-template-rows:auto 1fr auto auto;gap:10px;padding:10px;grid-template-areas:"top top top" "L C R" "con con con" "api api api"}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.18em}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:12px 14px;backdrop-filter:blur(6px);box-shadow:inset 0 0 18px rgba(var(--rgb),.08)}
+.pn h3{font-size:11px;color:var(--ac);margin-bottom:10px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.22em}
+.top{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 14px var(--ac);display:grid;place-items:center}
+.logo i{width:16px;height:16px;border-radius:50%;background:var(--ac);box-shadow:0 0 12px var(--ac)}
+.top b{font-size:20px;letter-spacing:.2em}.top small{display:block;font-size:9px;color:var(--mu)}
+.tag{font-size:10px;border:1px solid var(--bd);border-radius:4px;padding:3px 8px;color:var(--gd)}
+.clk{margin:0 auto;text-align:center}.clk b{font-size:26px;color:var(--ac);font-family:ui-monospace,monospace;text-shadow:0 0 12px var(--ac)}
+.clk small{font-size:11px;color:var(--tx)}
+.stat{border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:12px}
+#upd{background:rgba(var(--rgb),.25);color:var(--tx);cursor:pointer;animation:bl 1.2s infinite}
+.L{grid-area:L;display:flex;flex-direction:column;gap:10px}.R{grid-area:R;display:flex;flex-direction:column;gap:10px}
+.C{grid-area:C;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:380px}
+.con{grid-area:con}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs span{font-size:10px;padding:5px 10px;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer}.tabs .on{background:var(--ac);color:#fff}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{position:relative;text-align:center}.g svg{width:100%;max-width:110px;transform:rotate(-90deg)}
+.g .v{position:absolute;inset:0;display:grid;place-content:center;font-weight:700;font-size:17px}.g .v small{font-size:9px;color:var(--mu);font-weight:400}
+.row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0}.row span:last-child{color:var(--ac);font-weight:600}
+.mis{font-size:12px;color:var(--mu);max-height:90px;overflow:auto}.mis div{display:flex;justify-content:space-between;padding:2px 0;color:var(--tx)}.mis button{background:none;border:0;color:var(--ac)}
+.stage{position:relative;width:min(440px,92vw);aspect-ratio:1;cursor:pointer}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring{position:absolute;inset:4%;border:2px dashed rgba(var(--rgb),.7);border-radius:50%;animation:sp 40s linear infinite}
+.ring.b{inset:12%;border:2px solid rgba(var(--rgb),.25);animation-direction:reverse;animation-duration:25s}
+.ell{position:absolute;inset:26% 2%;border:2px solid var(--ac);border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 18px var(--ac),inset 0 0 18px var(--ac);opacity:.8}
+@keyframes sp{to{transform:rotate(360deg)}}
+.name{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.name b{font-size:clamp(30px,6vw,46px);letter-spacing:.16em;text-shadow:0 0 18px #000}.name small{font-size:10px;letter-spacing:.3em}
+.on-pill{margin-top:6px;border:1px solid var(--ac);border-radius:99px;padding:8px 40px;color:var(--ac);font-size:13px;box-shadow:0 0 14px rgba(var(--rgb),.4)}
+.speak .ell{animation:pu .6s infinite alternate}.listen .ell{border-color:#ff2a45;box-shadow:0 0 22px #ff2a45}
+@keyframes pu{to{box-shadow:0 0 40px var(--ac),inset 0 0 30px var(--ac)}}
+#log{height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:14px;margin-bottom:8px}
+#log div{padding:6px 10px;border-left:2px solid var(--ac);background:rgba(var(--rgb),.06)}#log .u{border-color:var(--gd);color:var(--gd)}
+.in{display:flex;gap:8px}.in input{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid var(--bd);color:var(--tx);padding:12px;border-radius:4px;font-size:16px;outline:none}
+.in button{width:46px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);border-radius:4px;font-size:16px}
+.in button.send{background:var(--ac);border-color:var(--ac)}.in button.on{background:var(--ac)}
+#cam{display:none;width:100%;border-radius:4px;margin-top:8px;max-height:120px;object-fit:cover}
+#wake{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;z-index:9}
+#wake .logo{width:84px;height:84px;margin-bottom:6px}#wake .logo i{width:30px;height:30px}
+#wake input{width:min(280px,80vw);background:rgba(0,0,0,.5);border:1px solid var(--bd);color:var(--tx);padding:12px 16px;border-radius:99px;text-align:center;font-size:16px;letter-spacing:.2em;outline:none}
+#rcv input{width:min(280px,80vw);background:rgba(0,0,0,.5);border:1px solid var(--bd);color:var(--tx);padding:12px 16px;border-radius:99px;text-align:center;font-size:16px;letter-spacing:.2em;outline:none}#rcv button{padding:14px 30px;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);border-radius:99px;font-size:16px;letter-spacing:.2em;box-shadow:0 0 20px rgba(var(--rgb),.4)}
+#stw{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}#ibr{display:flex;align-items:center;gap:8px}.isl{width:26px;height:26px;flex:none}#gear{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);font-size:14px;line-height:1;cursor:pointer;flex:none}#stk{display:flex;flex-direction:column;align-items:stretch;gap:2px}#stk .stat{padding:2px 9px;font-size:9px;line-height:1.3;cursor:pointer;white-space:nowrap}#stk .d{width:6px;height:6px;margin-right:5px}.pvw{position:relative;display:inline-block}.pvw .pvb{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:2px 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--mu)!important;font-size:16px!important;letter-spacing:0!important;border-radius:0!important;cursor:pointer}.pvw input{padding-right:40px!important}
+#wake button{padding:14px 30px;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);border-radius:99px;font-size:16px;letter-spacing:.2em;box-shadow:0 0 20px rgba(var(--rgb),.4)}
+.api{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px}.api div{border:1px solid var(--bd);border-radius:4px;padding:8px}.api label{font-size:10px;color:var(--gd);display:block;margin-bottom:4px;letter-spacing:.1em}.api input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--bd);color:var(--tx);padding:8px;border-radius:3px;font-size:13px}.api small{font-size:10px;color:var(--mu);display:block;margin-top:3px}.abt{margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--gd)}.abt button{padding:8px 16px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}.api2{grid-area:api}.vs select,.vs input[type=range]{width:100%;margin:4px 0 8px;background:rgba(0,0,0,.4);color:var(--tx);border:1px solid var(--bd);border-radius:3px;padding:6px;font-size:13px}.fv{display:grid;gap:5px;margin-bottom:10px}.fv button{text-align:left;font-size:12px;padding:7px 9px}.vs label{font-size:10px;color:var(--gd)}.vs button{padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}#map{display:none;width:100%;height:150px;border:1px solid var(--bd);border-radius:4px;margin-top:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-left:6px;vertical-align:middle}
+.dot.ok{background:#2f6;box-shadow:0 0 6px #2f6;animation:bl 1s infinite}.dot.bad{background:#f33}
+@keyframes bl{50%{opacity:.35}}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.apps button{position:relative;background:rgba(var(--rgb),.08);border:1px solid var(--bd);color:var(--tx);border-radius:4px;padding:10px 2px;font-size:11px;cursor:pointer}
+.apps button b{display:block;font-size:20px;margin-bottom:3px;font-weight:400}
+.apps button b svg{width:28px;height:28px;display:block;margin:0 auto}
+.apps button i{position:absolute;top:1px;right:4px;font-style:normal;color:var(--ac);font-size:11px}
+.ms{margin-bottom:10px}.mh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gd);margin-bottom:6px}
+.madd{border:1px solid var(--ac);border-radius:4px;padding:3px 10px;color:var(--tx);cursor:pointer;font-size:11px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mi{position:relative}.mi.a{grid-column:1/-1}
+.mi img,.mi video{width:100%;height:76px;object-fit:cover;border-radius:3px;display:block}.mi audio{width:100%;height:32px}.mi small{display:block;font-size:10px;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mi button{position:absolute;top:0;right:0;background:rgba(0,0,0,.65);border:0;color:var(--ac);font-size:12px;padding:2px 6px;border-radius:0 3px 0 3px}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-areas:"top" "C" "L" "R" "con" "api"}.clk{order:5;width:100%}.C{min-height:0}}
+.ell{animation:br 4s ease-in-out infinite}@keyframes br{50%{transform:rotate(-12deg) scale(1.06);opacity:1}}
+.eye{position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;margin:-4.5% 0 0 -4.5%;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--ac) 16% 45%,transparent 72%);box-shadow:0 0 20px var(--ac);opacity:.55;animation:br2 4s ease-in-out infinite;pointer-events:none}
+@keyframes br2{50%{transform:scale(1.3)}}.speak .eye{animation:br2 .45s ease-in-out infinite;opacity:.9}.speak .ell{animation:pu .6s infinite alternate}
+#rstop{width:auto!important;padding:0 10px;border-color:var(--ac)!important;background:var(--ac)!important}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:middle}.d.on{background:#2f6;box-shadow:0 0 8px #2f6;animation:bl 1s infinite}
+.top .stat{cursor:pointer}
+.logo.mini{border:0;box-shadow:none;border-radius:0;position:relative;display:block}.logo.mini .ell{inset:30% 0}.logo.mini .eye{width:38%;margin:-19% 0 0 -19%;opacity:.9}
+.vb label{font-size:10px;color:var(--gd);display:block;margin-top:4px}.vb input[type=range]{width:100%;margin:2px 0 4px}.vb .vh{font-size:11px;color:var(--ac);margin-top:8px;letter-spacing:.15em}.vb button{margin-top:6px;padding:6px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px}
+
+#perm{position:fixed;inset:0;overflow-y:auto;padding:26px 0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);place-content:start center;justify-items:center;gap:12px;text-align:center;z-index:10}
+#perm.show{display:grid!important}
+#perm .pr{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(340px,86vw);padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--pn)}
+#perm .pr button{padding:7px 16px;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);border-radius:99px;font-size:12px}
+#perm .pr button.ok{background:var(--ac);color:#fff}
+#perm #pgo{margin-top:8px;padding:13px 34px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:99px;font-size:15px;letter-spacing:.2em;box-shadow:0 0 20px rgba(var(--rgb),.4)}
+#camBg{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;opacity:.55;filter:brightness(.7) saturate(1.1);transform:scaleX(-1);z-index:0;pointer-events:none}
+.C>*:not(#camBg){position:relative;z-index:1}
+.C.hascam .stage{filter:drop-shadow(0 0 18px rgba(0,0,0,.7))}
+.stat.lock{cursor:default}
+
+#load{display:none;position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);place-content:center;justify-items:center;gap:14px;text-align:center;z-index:12}
+#load.show{display:grid}
+#load .stage{width:min(340px,80vw);cursor:default}
+#load .ltitle{font-size:clamp(26px,7vw,38px);letter-spacing:.3em;color:var(--tx);text-shadow:0 0 18px rgba(var(--rgb),.8)}
+#load .lbar{width:min(300px,76vw);height:8px;border:1px solid var(--bd);border-radius:99px;overflow:hidden;background:rgba(0,0,0,.4)}
+#load .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--gd));box-shadow:0 0 14px var(--ac)}
+#load #lpct{font-size:14px;color:var(--ac)}
+
+#wake #rs,#wake #fp{border:0!important;padding:2px 0!important;font-size:11px!important;letter-spacing:.05em!important;box-shadow:none!important;background:none!important;width:min(280px,80vw);text-align:left;color:var(--mu)!important}
+#wake #rsb,#wake #fpb{width:min(280px,80vw)}
+#wake #go{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:2px 6px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:22px!important;letter-spacing:0!important;color:var(--ac)!important;line-height:1}
+#wake .pvw .pvb{right:42px!important}
+#wake #pw{padding-right:76px!important;letter-spacing:.2em}
+#gear{border:0!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;font-size:12px!important;padding:0 2px!important;border-radius:0!important;transform:translateY(-4px)}
+.vb label{color:#fff!important}
+input[type=range]{accent-color:var(--ac)}
+
+.dot{background:#fff!important;box-shadow:none!important;animation:none!important}.dot.ok{background:#ff2a2a!important;box-shadow:0 0 7px #ff2a2a!important}.dot.bad{background:#fff!important}
+#cbtn,#mbtn{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--ac);background:rgba(var(--rgb),.15);color:var(--ac);font-size:14px;line-height:1;cursor:pointer;flex:none}#mbtn{font-size:16px;font-weight:700}
+.pg{display:none;position:fixed;inset:0;z-index:11;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 58px) 14px 30px}.pg.show{display:block}
+.pgt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:60px;right:12px;height:38px;line-height:38px;font-size:15px;letter-spacing:.15em;color:var(--ac);z-index:13;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);width:38px;height:38px;border-radius:50%;border:1px solid var(--ac);background:rgba(var(--rgb),.25);color:var(--tx);font-size:20px;line-height:1;z-index:14;cursor:pointer;padding:0}
+#fcam{padding:0;background:#000}#fcv{width:100%;height:100%;object-fit:cover;display:block}
+.fd{display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px;border:1px solid var(--bd);border-radius:8px;background:var(--pn);color:var(--tx);font-size:14px;cursor:pointer}.fd small{display:block;color:var(--mu);font-size:11px;margin-top:3px}
+.ml{padding:8px 10px;border-left:2px solid var(--ac);background:rgba(var(--rgb),.06);margin-bottom:6px;font-size:13px;word-wrap:break-word;white-space:pre-wrap}.ml small{display:block;color:var(--mu);font-size:10px}
+.mh2{font-size:11px;letter-spacing:.2em;color:var(--gd);margin:14px 0 8px}
+#media{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mlb{border:1px solid var(--bd);background:rgba(var(--rgb),.08);color:var(--tx);border-radius:4px;padding:10px 2px;font-size:11px;cursor:pointer}.mlb small{display:block;color:var(--mu);font-size:10px;margin-top:2px}
+.madd.big{display:block;text-align:center;padding:12px;border:1px solid var(--ac);border-radius:6px;margin-bottom:10px;cursor:pointer;color:var(--ac)}.pg .mi img,.pg .mi video{height:120px}
+
+/* v2.5.1 */
+.pg .mi img{height:auto!important;max-height:300px;object-fit:contain!important;background:rgba(0,0,0,.35);cursor:pointer}
+.pg .mi video{height:150px!important;object-fit:cover;cursor:pointer;pointer-events:auto}
+.mi.vv::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--ac);color:var(--ac);font-size:18px;pointer-events:none}
+.ar{padding:12px 10px;border:1px solid var(--bd);border-radius:6px;background:rgba(var(--rgb),.08);font-size:13px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:34px}
+#vw{z-index:15;padding:0;background:#000}
+#vwc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#vwc img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+#vwc img.full{max-width:none;max-height:none;cursor:zoom-out}
+#vwc video{width:100%;height:100%;object-fit:contain;background:#000}
+#vwc .mus{text-align:center;padding:20px;width:min(420px,92vw)}#vwc .mus b{display:block;font-size:64px;margin-bottom:12px}#vwc .mus div{font-size:14px;margin-bottom:16px;word-break:break-word}#vwc .mus audio{width:100%}
+#vw .bk{z-index:20}
+#fbox{display:none;position:fixed;right:12px;top:110px;width:132px;height:132px;z-index:8;border:2px solid var(--ac);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 18px rgba(var(--rgb),.6);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#fbox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;pointer-events:none}
+#fbox button{position:absolute;top:3px;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--ac);background:rgba(0,0,0,.65);color:var(--tx);font-size:12px;line-height:1;cursor:pointer}
+#fbx{right:3px}#fbf{left:3px}
+
+/* v2.5.0 phone fit */
+html,body{width:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){.app{padding:8px;gap:8px}.stage{width:min(88vw,62vh)}.pn{padding:10px 12px}}
+</style></head><body>
+<div id="wake"><div class="logo mini"><div class="ell"></div><div class="eye"></div></div><b class="mono" style="font-size:30px">KHUSHI AI</b><span style="color:var(--mu)">Neural Interface</span><input id="pw" type="password" placeholder="PASSWORD" autocomplete="off"><button id="go" class="mono" type="button" title="Enter">↵</button><button id="fp" class="mono" type="button" style="padding:9px 22px;font-size:13px;box-shadow:none;background:transparent">Forgot Password</button><div id="fpb" style="display:none;gap:10px;justify-items:center"><input id="fp_code" placeholder="RECOVERY CODE" autocomplete="off" style="text-transform:uppercase"><small class="mono" style="color:var(--mu)">YA</small><small id="fp_q" style="color:var(--gd)"></small><input id="fp_ans" type="password" placeholder="SECRET ANSWER" autocomplete="off"><input id="fp_new" type="password" placeholder="NEW PASSWORD" autocomplete="off" style="display:none"><button id="fp_go" class="mono" type="button" style="padding:11px 26px;font-size:14px">VERIFY</button></div><button id="rs" class="mono" type="button" style="padding:9px 22px;font-size:13px;box-shadow:none;background:transparent">RESET</button><div id="rsb" style="display:none;gap:10px;justify-items:center"><input id="rs_old" type="password" placeholder="OLD PASSWORD" autocomplete="off"><input id="rs_new" type="password" placeholder="NEW PASSWORD" autocomplete="off" style="display:none"><button id="rs_go" class="mono" type="button" style="padding:11px 26px;font-size:14px">NEXT</button></div><small id="pe" style="color:#ff6b6b;min-height:14px"></small></div><div id="rcv" style="display:none;position:fixed;inset:0;z-index:11;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 75%);place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px"><b class="mono" style="font-size:22px;letter-spacing:.2em;color:var(--ac)">RECOVERY SETUP</b><small style="color:var(--mu);max-width:300px">Password bhool jao to ye kaam aayega. Ek secret sawal chuno aur uska jawab likho.</small><div id="rcv1" style="display:grid;gap:10px;justify-items:center"><select id="rc_q" style="width:min(280px,80vw);background:rgba(0,0,0,.5);border:1px solid var(--bd);color:var(--tx);padding:12px;border-radius:99px;font-size:14px"><option>Meri pehli gaadi kaun si thi?</option><option>Bachpan ka mera nickname?</option><option>Meri sabse pyaari jagah?</option><option>Mere best friend ka naam?</option><option>Mere pehle school ka naam?</option></select><input id="rc_a" type="password" placeholder="JAWAB" autocomplete="off"><button id="rc_go" class="mono" type="button">CREATE</button><button id="rc_skip" class="mono" type="button" style="padding:9px 22px;font-size:13px;box-shadow:none;background:transparent">BAAD ME</button></div><div id="rcv2" style="display:none;gap:10px;justify-items:center"><small style="color:var(--gd)">Ye RECOVERY CODE kahin likh lo (sirf ek baar dikhega):</small><b id="rc_code" class="mono" style="font-size:30px;letter-spacing:.15em;color:var(--ac);user-select:all"></b><button id="rc_copy" class="mono" type="button" style="padding:9px 22px;font-size:13px;box-shadow:none;background:transparent">COPY</button><button id="rc_done" class="mono" type="button">SAVE KAR LIYA</button></div></div><div id="load"><div class="stage"><div class="ring"></div><div class="ring b"></div><canvas id="lcv"></canvas><div class="ell"></div><div class="eye"></div></div><b class="mono ltitle">KHUSHI AI</b><div class="lbar"><i id="lfill"></i></div><span class="mono" id="lpct">0%</span></div>
+<div id="perm" style="display:none"><button class="bk" id="pbk" type="button" title="Back">←</button><div class="logo"><i></i></div><b class="mono" style="font-size:24px">SETTINGS</b><span style="color:var(--mu);font-size:13px">Jo allow karoge wahi Khushi use karegi</span><div class="pr"><span>📷 CAMERA</span><button class="mono" type="button" data-p="cam">ALLOW</button></div><div class="pr"><span>🖼 PHOTOS</span><button class="mono" type="button" data-p="photo">ALLOW</button></div><div class="pr"><span>🎬 VIDEOS</span><button class="mono" type="button" data-p="video">ALLOW</button></div><div class="pr"><span>🎵 MUSIC</span><button class="mono" type="button" data-p="music">ALLOW</button></div><div class="pr"><span>💬 CHAT</span><button class="mono" type="button" id="chatT">ON</button></div><div id="setpw" style="width:min(340px,86vw);text-align:left"><h3 style="margin:12px 0 8px">PASSWORD BADLO</h3><div class="api"><div><label class="mono">🔒 LOGIN PASSWORD</label><input id="pw_old" type="password" placeholder="purana password" autocomplete="off"><input id="pw_new" type="password" placeholder="naya password (kam se kam 4 akshar)" autocomplete="off" style="margin-top:5px"><button id="pw_btn" style="margin-top:6px;padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px">BADLO</button><small id="pw_st"></small></div><div><label class="mono">🛟 RECOVERY CODE</label><small>Password bhoolne par naya password banane ke liye</small><button id="rc_new" style="margin-top:6px;padding:7px 14px;border:1px solid var(--ac);background:rgba(var(--rgb),.2);color:var(--tx);border-radius:4px">NAYA RECOVERY BANAO</button></div></div></div><button id="pgo" class="mono" type="button">CLOSE</button><small id="pst" style="color:var(--mu);min-height:14px"></small></div>
+<div id="pg" class="pg"><button class="bk" id="pgbk" type="button" title="Back">←</button><div id="pgt" class="pgt mono"></div><div id="pgc"></div></div>
+<div id="vw" class="pg"><button class="bk" id="vwbk" type="button" title="Back">←</button><div id="vwc"></div></div>
+<div id="fbox"><video id="fbv" autoplay playsinline muted></video><button id="fbf" type="button" title="Full screen">⤢</button><button id="fbx" type="button" title="Close">✕</button></div>
+<div id="fcam" class="pg"><button class="bk" id="fcbk" type="button" title="Back">←</button><video id="fcv" autoplay playsinline muted></video></div>
+<div style="display:none"><u id="uV"></u><u id="uC"></u><u id="uE"></u><span id="mV"></span><span id="mC"></span><span id="mM"></span></div>
+<div class="app" id="app">
+<div class="top pn">
+<div class="logo mini"><div class="ell"></div><div class="eye"></div></div><div><b>KHUSHI AI</b><small class="mono">NEURAL INTERFACE</small></div>
+<div class="clk"><b id="ck">--:--:--</b><br><small id="dt"></small></div>
+<button id="upd" class="stat mono" style="display:none"></button><div id="stw"><div id="ibr"><button id="mbtn" type="button" title="Minimize">—</button><button id="cbtn" type="button" title="Camera">📷</button><button id="gear" type="button" title="Settings">⚙</button></div><div id="stk"><span class="stat mono" id="pOn"><i class="d on" id="dO"></i><span id="stt">ONLINE</span></span><span class="stat mono" id="pCh"><i class="d on" id="dC"></i>CHAT</span><span class="stat mono" id="pVo"><i class="d" id="dV"></i>VOICE</span><span class="stat mono" id="pMi"><i class="d" id="dX"></i>MIC</span><span class="stat mono" id="pCa"><i class="d" id="dM"></i>CAMERA</span></div></div><span id="mode" style="display:none"></span>
+</div>
+<div class="L">
+<div class="pn"><h3>// SYSTEM OVERVIEW</h3><small style="color:var(--mu)">All Systems <span style="color:var(--ac)">Operational</span></small>
+<div class="mono" style="font-size:10px;margin-top:10px">ACTIVE PERSONA ▸</div>
+<div class="tabs"><span class="on" id="pK">KHUSHI</span><span id="pV">VENOM</span></div></div>
+<div class="pn vb"><h3>VOICE CONTROL</h3><div id="vbox"></div></div>
+<div class="pn"><h3>SYSTEM VITALS</h3><div class="g4" id="vit"></div></div>
+<div class="pn"><h3>MEMORY USAGE</h3><div class="row"><span>SENT</span><span id="snt">0 KB</span></div><div class="row"><span>RECEIVED</span><span id="rcvKB">0 KB</span></div></div>
+<div class="vs" style="display:none"><div id="fv" class="fv"></div><select id="vsel"></select><input id="vp" type="range" min=".4" max="2" step=".05" value="1.25"><input id="vr" type="range" min=".6" max="1.6" step=".05" value=".95"><button id="vtest">PREVIEW</button></div>
+</div>
+<div class="C" id="C"><video id="camBg" autoplay playsinline muted></video>
+<div class="stage"><div class="ring"></div><div class="ring b"></div><canvas id="cv"></canvas><div class="ell"></div><div class="eye"></div>
+<div class="name"><b id="pn">KHUSHI</b><small class="mono">NEURAL CORE</small></div></div>
+<div class="on-pill mono">SYSTEM ONLINE</div>
+<small class="mono" style="margin-top:10px;font-size:10px">POWERED BY KHUSHI AI</small>
+</div>
+<div class="R">
+<div class="pn"><h3>MISSIONS · MEMORY DIARY <span id="mc"></span></h3><div class="mis" id="mis"></div>
+<div class="in" style="margin-top:8px"><input id="mi" placeholder="Tapping" autocomplete="off"><button id="ma" class="send">+</button></div>
+<iframe id="map"></iframe><video id="cam" autoplay playsinline muted></video></div>
+<div class="pn"><h3>ALARMS · REMINDERS</h3><div class="mis" id="rem"></div><div class="in" style="margin-top:8px"><button id="rstop" style="display:none">⏹ STOP</button><input id="ri" placeholder="Tapping" autocomplete="off"><button id="ra" class="send">+</button></div></div>
+<div class="pn"><h3>SYSTEM MONITOR</h3>
+<div class="row"><span>TEMPERATURE</span><span id="m1">--°C</span></div>
+<div class="row"><span>POWER USAGE</span><span id="m3">64W</span></div><div class="row"><span>AI LOAD</span><span id="m4">26%</span></div>
+<div class="row"><span>DATA SPEED</span><span id="m5">--</span></div></div>
+<div class="pn"><h3>APPS</h3><div class="apps" id="apps"></div></div>
+<div class="pn"><h3>MEDIA FOLDER</h3><div id="media"></div></div>
+</div>
+<div class="con pn"><h3>KHUSHI CONSOLE</h3><div id="log"></div>
+<div class="in"><button id="bm" title="Memory">🧠</button><button id="bc" title="Camera">📷</button><input id="in" placeholder="Type your command… ya bolo Khushi se" autocomplete="off"><button id="bv" title="Mic">🎤</button><button id="bs" class="send">➤</button></div></div><div class="pn api2"><h3>API KEYS · yahan apni key dalo</h3><div class="api">
+<div><label class="mono">AUTO DETECT 🔍 <i class="dot" id="d_auto"></i></label><input id="k_auto" type="password" placeholder="koi bhi AI key" autocomplete="off"><small>Koi bhi AI key (free ya paid), app khud pehchan lega</small></div>
+</div><h3 style="margin:12px 0 8px">VOICE API · do voice</h3><div class="api"><div><label class="mono">🎙 KHUSHI VOICE <i class="dot" id="d_vk_khushi"></i></label><input id="k_vk_khushi" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_khushi" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Khushi ki voice ki API key aur Voice ID dalo</small></div><div><label class="mono">🎙 VENOM VOICE <i class="dot" id="d_vk_venom"></i></label><input id="k_vk_venom" type="password" placeholder="ElevenLabs API key" autocomplete="off"><input id="k_vid_venom" style="margin-top:5px" placeholder="Voice ID" autocomplete="off"><small>Yahan Venom ki voice ki API key aur Voice ID dalo</small></div></div><div class="abt"><button id="ksave">SAVE</button><button id="ktest">TEST AI</button><span id="kst">Keys sirf is device ke browser me save hoti hain</span></div></div>
+</div>
+<script>
+const VER='2.9.0';
+const $=i=>document.getElementById(i),R=a=>a[Math.floor(Math.random()*a.length)];
+// clock (12 hour)
+setInterval(()=>{const d=new Date();const tp=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).split(' ');$('ck').innerHTML=tp[0]+'<span style="font-size:13px"> '+(tp[1]||'')+'</span>';$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},500);
+// gauges
+const vn=['TEMP','RAM','ROM','STORAGE'],vv=[36,54,61,78];
+$('vit').innerHTML=vn.map((n,i)=>`<div class="g"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" style="stroke:var(--tr)" stroke-width="7"/><circle id="gc${i}" cx="50" cy="50" r="40" fill="none" style="stroke:var(--ac);filter:drop-shadow(0 0 5px var(--ac))" stroke-width="7" stroke-linecap="round" stroke-dasharray="251"/></svg><div class="v"><small>${n}</small><span id="gv${i}"></span></div></div>`).join('');
+let stPct=null;function updSt(){try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{stPct=e.quota?e.usage/e.quota*100:0}).catch(()=>{})}catch(e){}}updSt();setInterval(updSt,30000);
+function gauges(){vv.forEach((v,i)=>{if(i==3){if(stPct===null){$('gc3').style.strokeDashoffset=251;$('gv3').textContent='N/A';return}vv[3]=Math.max(0,Math.min(100,stPct));$('gc3').style.strokeDashoffset=251*(1-vv[3]/100*.75);$('gv3').textContent=(vv[3]<1?vv[3].toFixed(2):vv[3]<10?vv[3].toFixed(1):Math.round(vv[3]))+'%';return}const lo=i?8:30,hi=i?96:44;vv[i]=Math.max(lo,Math.min(hi,v+(Math.random()*(i?6:1.5)-(i?3:.75))));$('gc'+i).style.strokeDashoffset=251*(1-vv[i]/100*.75);$('gv'+i).textContent=Math.round(vv[i])+(i?'%':'°C')})
+$('m3').textContent=(60+Math.round(Math.random()*10))+'W';$('m4').textContent=(20+Math.round(Math.random()*15))+'%';
+const nc=navigator.connection;$('m5').textContent=nc&&nc.downlink?nc.downlink+' Mbps':'N/A'}
+gauges();setInterval(gauges,1800);
+async function hzTemp(){try{const w=await hzGet();$('m1').textContent=w.t+'°C'}catch(e){}}hzTemp();setInterval(hzTemp,600000);
+// neural sphere (Khushi) + Earth (Venom)
+const cv=$('cv'),cx=cv.getContext('2d');let P=[],W=0;
+function rs(){W=cv.width=cv.height=cv.offsetWidth*devicePixelRatio}rs();addEventListener('resize',rs);
+for(let i=0;i<70;i++){const a=Math.acos(2*Math.random()-1),b=Math.random()*6.283;P.push([Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)])}
+let moved=false;
+let t=0;(function draw(){t+=.006;cx.clearRect(0,0,W,W);
+const r=W*.2,c=Math.cos(t),s=Math.sin(t),c1='232,162,74',c2='255,200,90';
+const q=P.map(p=>{const x=p[0]*c-p[2]*s,z=p[0]*s+p[2]*c;return[W/2+x*r,W/2+p[1]*r,z]});
+cx.lineWidth=1*devicePixelRatio;
+for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const d=Math.hypot(q[i][0]-q[j][0],q[i][1]-q[j][1]);if(d<r*.55){cx.strokeStyle=`rgba(${c1},${.5*(1-d/(r*.55))})`;cx.beginPath();cx.moveTo(q[i][0],q[i][1]);cx.lineTo(q[j][0],q[j][1]);cx.stroke()}}
+q.forEach(p=>{cx.fillStyle=`rgba(${c2},${.5+p[2]*.3})`;cx.beginPath();cx.arc(p[0],p[1],2.2*devicePixelRatio,0,7);cx.fill()});requestAnimationFrame(draw)})();
+// state + memory
+const KEY='khushi_memory';let mem=[];try{mem=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+let micDeny=0,wl=null,spk=false,vm=false,voice=null,rec=null,lis=false,recBusy=false,talking=false,stream=null,sent=0,got=0;
+function renderMem(){const m=$('mis');$('mc').textContent=mem.length?'['+mem.length+']':'';m.innerHTML=mem.length?'':'Kuch save nahi hai. Bolo: Khushi yaad rakhna…';
+mem.forEach((x,i)=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent='▸ '+x.text;b.textContent='✕';b.onclick=()=>{mem.splice(i,1);save();renderMem()};d.append(s,b);m.appendChild(d)})}renderMem();
+function addMis(){const v=$('mi').value.trim();if(!v)return;mem.push({text:v,at:new Date().toISOString()});save();renderMem();$('mi').value=''}
+function addNote(t){t=(t||'').trim().slice(0,120);if(!t||mem.some(x=>x.text.toLowerCase()==t.toLowerCase()))return;mem.push({text:t,at:new Date().toISOString(),auto:1});while(mem.filter(x=>x.auto).length>40)mem.splice(mem.findIndex(x=>x.auto),1);save();renderMem()}
+$('ma').onclick=addMis;$('mi').onkeydown=e=>{if(e.key==='Enter')addMis()};
+// media folder (photos, videos, music) in IndexedDB
+const DB=new Promise(r=>{try{const q=indexedDB.open('khushi_media',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function dbx(m,a){const d=await DB;if(!d)return[];return new Promise(r=>{const s=d.transaction('f',m=='get'?'readonly':'readwrite').objectStore('f'),q=m=='get'?s.getAll():m=='add'?s.add(a):s.delete(a);q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}
+const MT=[['photo','📷 PHOTOS','image/*','img'],['video','🎬 VIDEOS','video/*','video'],['music','🎵 MUSIC','audio/*','audio']];
+let MU=[];
+const pgS=[];
+function pgDraw(){MU.forEach(u=>URL.revokeObjectURL(u));MU=[];const t=pgS[pgS.length-1];if(!t)return;$('pgt').textContent=t[0];const c=$('pgc');c.innerHTML='';t[1](c)}
+function pgOpen(title,fn){pgS.length=0;pgS.push([title,fn]);pgDraw();$('pg').classList.add('show')}
+function pgPush(title,fn){pgS.push([title,fn]);pgDraw()}
+function pgBack(){if(pgS.length>1){pgS.pop();pgDraw()}else{pgS.length=0;$('pg').classList.remove('show');MU.forEach(u=>URL.revokeObjectURL(u));MU=[]}}
+$('pgbk').onclick=pgBack;
+const mkEl=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+async function mediaPage(c,t,n,acc,tag){const all=(await dbx('get')).filter(x=>x.t==t);
+const lb=mkEl('label','madd big','＋ ADD '+n),inp=document.createElement('input');inp.type='file';inp.accept=acc;inp.multiple=true;inp.hidden=true;
+inp.onchange=async()=>{for(const f of inp.files)await dbx('add',{t,n:f.name,b:f});renderMedia();pgDraw()};lb.appendChild(inp);c.appendChild(lb);
+if(!all.length)c.appendChild(mkEl('div','ml','Abhi yahan kuch nahi hai. ＋ ADD dabake daalo.'));
+const g=mkEl('div','mg');c.appendChild(g);
+all.forEach(x=>{const w=mkEl('div','mi'+(tag=='audio'?' a':'')),e=tag=='audio'?mkEl('div','ar','🎵  '+x.n):document.createElement(tag),cb=mkEl('button','','✕');const uu=URL.createObjectURL(x.b);MU.push(uu);e.src=uu;if(tag=='video'){e.controls=false;e.muted=true;e.preload='metadata';w.classList.add('vv')}e.onclick=()=>openViewer(x,tag);
+cb.onclick=async()=>{await dbx('del',x.id);renderMedia();pgDraw()};w.append(e);w.append(cb);g.appendChild(w)})}
+async function renderMedia(){const all=await dbx('get'),box=$('media');box.innerHTML='';
+MT.forEach(([t,n,acc,tag])=>{const bt=mkEl('button','mlb'),cnt=all.filter(x=>x.t==t).length;bt.type='button';bt.appendChild(mkEl('b','',n));bt.appendChild(mkEl('small','',cnt+' file'));bt.onclick=()=>pgOpen(n,c=>mediaPage(c,t,n,acc,tag));box.appendChild(bt)})}
+
+// ===== v2.4.0 viewer (photo full / video play / music play) =====
+let vwUrl=null;
+function closeViewer(){const c=$('vwc');c.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}});c.innerHTML='';if(vwUrl){URL.revokeObjectURL(vwUrl);vwUrl=null}$('vw').classList.remove('show')}
+function openViewer(x,tag){closeViewer();vwUrl=URL.createObjectURL(x.b);const c=$('vwc');
+if(tag=='img'){const i=document.createElement('img');i.src=vwUrl;i.onclick=()=>i.classList.toggle('full');c.appendChild(i)}
+else if(tag=='video'){const v=document.createElement('video');v.src=vwUrl;v.controls=true;v.autoplay=true;v.playsInline=true;c.appendChild(v);v.play().catch(()=>{})}
+else{const d=mkEl('div','mus');d.appendChild(mkEl('b','','🎵'));d.appendChild(mkEl('div','',x.n));const a=document.createElement('audio');a.src=vwUrl;a.controls=true;a.autoplay=true;d.appendChild(a);c.appendChild(d);a.play().catch(()=>{})}
+$('vw').classList.add('show')}
+$('vwbk').onclick=closeViewer;
+// ===== v2.4.0 floating camera box =====
+function boxShow(){$('fbv').srcObject=stream;$('fbox').style.display='block';try{const p=JSON.parse(localStorage.getItem('khushi_fbox')||'null');if(p){const b=$('fbox');b.style.left=Math.max(0,Math.min(p.x,innerWidth-b.offsetWidth))+'px';b.style.top=Math.max(0,Math.min(p.y,innerHeight-b.offsetHeight))+'px';b.style.right='auto'}}catch(e){}}
+function boxHide(){$('fbox').style.display='none';$('fbv').srcObject=null}
+(function(){const b=$('fbox');let d=null;
+b.addEventListener('pointerdown',e=>{if(e.target.tagName=='BUTTON')return;const r=b.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};b.setPointerCapture(e.pointerId);b.style.cursor='grabbing'});
+b.addEventListener('pointermove',e=>{if(!d)return;const x=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-b.offsetWidth)),y=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-b.offsetHeight));b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto'});
+const up=()=>{if(!d)return;d=null;b.style.cursor='grab';try{const r=b.getBoundingClientRect();localStorage.setItem('khushi_fbox',JSON.stringify({x:r.left,y:r.top}))}catch(e){}};
+b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)})();
+$('fbx').onclick=()=>{camOff()};
+$('fbf').onclick=()=>{if(stream){$('fcv').srcObject=stream;$('fcam').classList.add('show')}};
+// ===== camera fullscreen =====
+async function openCam(){const ok=await camOn();if(!ok){add('Camera allow nahi hua. Settings (⚙) me allow karo.',false);return false}$('fcv').srcObject=stream;$('fcam').classList.add('show');return true}
+$('fcbk').onclick=()=>{camOff()};
+$('cbtn').onclick=async()=>{if(stream&&$('fbox').style.display=='block'){camOff();return}const ok=stream||await camOn();if(!ok){add('Camera allow nahi hua. Settings (⚙) me allow karo.',false);return}boxShow()};
+// ===== MEMORY =====
+const AN={openai:'OPENAI · CHATGPT',gnews:'WORLD NEWS',inews:'INDIA NEWS',auto:'AUTO DETECT 1',auto2:'AUTO DETECT 2',auto3:'AUTO DETECT 3',vk_khushi:'KHUSHI VOICE',vk_venom:'VENOM VOICE'};
+const SL=['openai','gnews','inews','auto','auto2','auto3','vk_khushi','vk_venom'],MEMK='khushi_apilog';
+const apiLog=()=>{try{return JSON.parse(localStorage.getItem(MEMK)||'{}')}catch(e){return{}}};
+function apiLogAdd(sl,e){const L=apiLog();(L[sl]=L[sl]||[]).push(e);L[sl]=L[sl].slice(-300);try{localStorage.setItem(MEMK,JSON.stringify(L))}catch(x){}}
+function slotOf(pv){return 'auto'}
+const fdt=ts=>{try{return new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function folderBtn(c,title,sub,fn){const b=mkEl('button','fd');b.type='button';b.appendChild(document.createTextNode('📁 '+title));b.appendChild(mkEl('small','',sub));b.onclick=fn;c.appendChild(b)}
+function openMemory(){pgOpen('🧠 MEMORY',memRoot)}
+function memRoot(c){const L=apiLog();let lg=[];try{lg=JSON.parse(localStorage.getItem('khushi_log')||'[]')}catch(e){}
+folderBtn(c,'CHAT HISTORY',lg.length+' messages',()=>pgPush('CHAT HISTORY',memChat));
+folderBtn(c,'YAAD · MISSIONS',mem.length+' baatein',()=>pgPush('YAAD · MISSIONS',memYaad));
+c.appendChild(mkEl('div','mh2','API FOLDERS'));
+const act=SL.filter(x=>key(x)||(L[x]&&L[x].length));
+if(!act.length)c.appendChild(mkEl('div','ml','Abhi koi API key nahi hai. API KEYS me key dalke SAVE karo, folder apne aap ban jayega.'));
+act.forEach(x=>folderBtn(c,AN[x],(key(x)?'key saved':'key nahi')+' · '+((L[x]||[]).length)+' record',()=>pgPush(AN[x],cc=>memApi(cc,x))));
+c.appendChild(mkEl('div','mh2','SAFETY'));
+folderBtn(c,'BACKUP','file nikalo · wapas lao · auto backup',()=>pgPush('BACKUP',memBackup))}
+function memChat(c){let lg=[];try{lg=JSON.parse(localStorage.getItem('khushi_log')||'[]')}catch(e){}
+const b=mkEl('button','fd','🗑 CHAT SAAF KARO');b.onclick=()=>{if(confirm('Saari chat mita du?')){clearHist();pgDraw()}};c.appendChild(b);
+if(!lg.length)c.appendChild(mkEl('div','ml','Abhi koi chat save nahi hai.'));
+lg.slice().reverse().forEach(x=>c.appendChild(mkEl('div','ml',(x.u?'👤 ':'🤖 ')+x.t)))}
+function memYaad(c){const r=mkEl('div','in'),i=document.createElement('input');i.placeholder='Nayi baat yaad karao';i.autocomplete='off';const a=mkEl('button','send','+');
+a.onclick=()=>{const v=i.value.trim();if(!v)return;mem.push({text:v,at:new Date().toISOString()});save();renderMem();pgDraw()};r.append(i,a);c.appendChild(r);c.appendChild(mkEl('div','mh2','SAVED'));
+if(!mem.length)c.appendChild(mkEl('div','ml','Kuch save nahi hai.'));
+mem.slice().reverse().forEach((x,k)=>{const idx=mem.length-1-k,d=mkEl('div','ml',x.text);d.appendChild(mkEl('small','',fdt(x.at)));const del=mkEl('button','','✕ hatao');del.style.cssText='background:none;border:0;color:var(--ac);font-size:11px;padding:4px 0';del.onclick=()=>{mem.splice(idx,1);save();renderMem();pgDraw()};d.appendChild(del);c.appendChild(d)})}
+function memApi(c,sl){const v=key(sl),L=apiLog()[sl]||[];
+const info=mkEl('div','ml',v?'Key: '+(v.length>10?v.slice(0,4)+'••••'+v.slice(-4):'••••'):'Key abhi nahi hai (purana record bacha hai)');
+let pr='';if(sl=='openai')pr='openai';else if(sl.startsWith('auto')&&v)pr=detect(v)||'pehchan nahi payi';if(pr)info.appendChild(mkEl('small','','Provider: '+pr));info.appendChild(mkEl('small','','Records: '+L.length));c.appendChild(info);
+const t=mkEl('button','fd','🔎 KEY CHECK KARO');t.onclick=async()=>{t.textContent='Check ho raha hai…';const r=await chk(sl);t.textContent=r===null?'Key khaali hai':r==='net'?'Internet nahi hai, check nahi hua':r==='limit'?'✔ Key sahi hai, par limit/credit khatam':r?'✔ Key sahi hai':'✖ Key galat hai'};c.appendChild(t);
+const d=mkEl('button','fd','🗑 IS FOLDER KA RECORD SAAF');d.onclick=()=>{if(confirm('Record mita du?')){const A=apiLog();delete A[sl];try{localStorage.setItem(MEMK,JSON.stringify(A))}catch(e){}pgDraw()}};c.appendChild(d);
+if(!L.length)c.appendChild(mkEl('div','ml','Abhi is API ka koi record nahi. Jab ye chalegi, yahan apne aap save hoga.'));
+L.slice().reverse().forEach(x=>{const e=mkEl('div','ml','👤 '+x.u+'\n🤖 '+x.a);e.appendChild(mkEl('small','',fdt(x.at)+(x.p?' · '+x.p:'')));c.appendChild(e)})}
+// ===== BACKUP =====
+function dlBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function lsDump(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o}
+const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(bl)});
+async function mkBackup(withMedia){const o={app:'khushi',v:VER,at:Date.now(),ls:lsDump(),media:[]};if(withMedia){for(const x of await dbx('get')){if(x.t=='backup'||!x.b)continue;const d=await b64(x.b);if(d)o.media.push({t:x.t,n:x.n,d})}}return o}
+async function restoreBackup(o){if(!o||o.app!=='khushi'||!o.ls)throw new Error('Ye Khushi ki backup file nahi hai');
+for(const k in o.ls){try{localStorage.setItem(k,o.ls[k])}catch(e){}}
+if(o.media&&o.media.length){const old=(await dbx('get')).filter(x=>x.t!='backup');for(const m of o.media){if(old.some(x=>x.t==m.t&&x.n==m.n))continue;const bl=await(await fetch(m.d)).blob();await dbx('add',{t:m.t,n:m.n,b:bl})}}}
+function memBackup(c){const st=mkEl('div','ml','');c.appendChild(st);const say2=t=>{st.textContent=t};
+const abt=+localStorage.getItem('khushi_abt')||0,ab='Auto backup: '+(abt?fdt(abt):'abhi nahi bana');say2(ab);
+if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>say2((p?'🔒 Storage pakka hai. ':'⚠ Storage abhi pakka nahi, isliye backup file zaroor nikalo. ')+ab)).catch(()=>{});
+const B=(t,fn)=>{const b=mkEl('button','fd',t);b.onclick=fn;c.appendChild(b)};
+const out=async(wm)=>{say2(wm?'Media ke saath thoda time lagega…':'Ban rahi hai…');try{const o=await mkBackup(wm);dlBlob('khushi-backup-'+new Date().toISOString().slice(0,10)+(wm?'-media':'')+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}));say2('Backup file download ho gayi ✔ Isme API keys bhi hain, kisi ko mat dena.')}catch(e){say2('Backup nahi bana: '+e.message)}};
+B('⬇ BACKUP FILE BANAO (chat, memory, keys)',()=>out(false));
+B('⬇ BACKUP + PHOTO / VIDEO / MUSIC',()=>out(true));
+const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.hidden=true;
+f.onchange=async()=>{try{const o=JSON.parse(await f.files[0].text());say2('Wapas daal rahi hu…');await restoreBackup(o);say2('Restore ho gaya ✔ App dobara khul rahi hai');setTimeout(()=>location.reload(),1200)}catch(e){say2('Restore nahi hua: '+e.message)}};
+const lb=mkEl('label','fd','⬆ BACKUP FILE SE WAPAS LAO');lb.appendChild(f);c.appendChild(lb);
+B('♻ AUTO BACKUP SE WAPAS LAO',async()=>{const a=(await dbx('get')).filter(x=>x.t=='backup').pop();if(!a)return say2('Abhi auto backup nahi bana.');try{await restoreBackup(JSON.parse(await a.b.text()));say2('Restore ho gaya ✔ App dobara khul rahi hai');setTimeout(()=>location.reload(),1200)}catch(e){say2('Restore nahi hua: '+e.message)}})}
+async function autoBackup(){try{const o=await mkBackup(false),old=(await dbx('get')).filter(x=>x.t=='backup');await dbx('add',{t:'backup',n:'auto',b:new Blob([JSON.stringify(o)],{type:'application/json'})});for(const x of old)await dbx('del',x.id);localStorage.setItem('khushi_abt',Date.now())}catch(e){}}
+setTimeout(autoBackup,15000);setInterval(autoBackup,300000);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+renderMedia();
+// apps (real brand icons)
+const IC={
+wa:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#25D366"/><path d="M16 6.5a9.5 9.5 0 0 0-8.1 14.4L6.5 25.5l4.8-1.3A9.5 9.5 0 1 0 16 6.5z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12.3 11.5c.3-.5.7-.5 1-.4l.8 1.8c.1.3-.3.8-.6 1.2.8 1.5 2 2.5 3.4 3.1.4-.4.8-.9 1.1-.9l1.9.9c.2.2.1.7-.2 1.3-.6.9-1.7 1.2-2.9.8-2.7-.9-5-3.2-5.7-5.8-.2-.8.1-1.5.2-2z" fill="#fff"/></svg>',
+ig:'<svg viewBox="0 0 32 32"><defs><radialGradient id="igg" cx="30%" cy="107%" r="140%"><stop offset="0" stop-color="#fdf497"/><stop offset=".1" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset="1" stop-color="#285AEB"/></radialGradient></defs><rect width="32" height="32" rx="8" fill="url(#igg)"/><rect x="7.5" y="7.5" width="17" height="17" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="21.2" cy="10.8" r="1.2" fill="#fff"/></svg>',
+gm:'<svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="3" fill="#fff"/><path d="M3 9.5V23a3 3 0 0 0 3 3h3.5V14.5z" fill="#4285F4"/><path d="M29 9.5V23a3 3 0 0 1-3 3h-3.5V14.5z" fill="#34A853"/><path d="M3 9c0-2.2 2.5-3.5 4.3-2.2L16 13.3l8.7-6.5C26.5 5.5 29 6.8 29 9v1.2l-3.5 2.6L16 19.5 6.5 12.8 3 10.2z" fill="#EA4335"/></svg>',
+st:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#6B7280"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3.5 3.5"/><circle cx="16" cy="16" r="7" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#6B7280"/></svg>',
+fb:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1877F2"/><path d="M17.5 27V17.5h3l.5-3.7h-3.5v-2.3c0-1.1.3-1.8 1.9-1.8H21V6.4c-.3 0-1.5-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6v2.9h-3v3.7h3V27z" fill="#fff"/></svg>',
+yt:'<svg viewBox="0 0 32 32"><rect x="1" y="7" width="30" height="18" rx="5.5" fill="#FF0000"/><path d="M13 12v8l7.5-4z" fill="#fff"/></svg>',
+cl:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#D97757"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="6.5" x2="16" y2="25.5"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(45 16 16)"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(90 16 16)"/><line x1="16" y1="6.5" x2="16" y2="25.5" transform="rotate(135 16 16)"/></g></svg>',
+ph:'<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#34C759"/><path d="M10.5 7.5c.6-.6 1.5-.6 2 0l2 2.8c.4.6.3 1.3-.2 1.8l-1 1c1 2 2.6 3.6 4.6 4.6l1-1c.5-.5 1.3-.6 1.8-.2l2.8 2c.6.5.6 1.4 0 2l-1.3 1.3c-1 1-2.6 1.3-3.9.8-5-1.9-8.8-5.7-10.7-10.7-.5-1.3-.2-2.9.8-3.9z" fill="#fff"/></svg>'};
+const IN=(s,h,p,f)=>'intent://'+h+'#Intent;scheme='+s+';package='+p+';S.browser_fallback_url='+encodeURIComponent(f)+';end';
+const AP00=[['WhatsApp',IC.wa,'https://wa.me/',/whats\s?app|व्हाट्सएप/,IN('whatsapp','send/','com.whatsapp','https://wa.me/')],['Instagram',IC.ig,'https://www.instagram.com/',/insta/,IN('https','www.instagram.com/','com.instagram.android','https://www.instagram.com/')],['Gmail',IC.gm,'https://mail.google.com/',/gmail|\bmail\b/,IN('googlegmail','co','com.google.android.gm','https://mail.google.com/')],['Settings',IC.st,'settings:',/setting/],['Facebook',IC.fb,'https://www.facebook.com/',/facebook|\bfb\b/,IN('fb','profile','com.facebook.katana','https://www.facebook.com/')],['YouTube',IC.yt,'https://www.youtube.com/',/youtube|\byt\b/,IN('https','www.youtube.com/','com.google.android.youtube','https://www.youtube.com/')],['Claude AI',IC.cl,'https://claude.ai/',/claude/,IN('https','claude.ai/','com.anthropic.claude','https://claude.ai/')],['Phone',IC.ph,'tel:',/phone|dialer|फ़ोन|फोन/],['Weather','⛅','weather.html',/weather|mausam|मौसम/]];
+const AP0=['WhatsApp','Phone','Settings','Weather'].map(n=>AP00.find(a=>a[0]==n));AP0.push(['Memory','🧠','memory:',/memory|memori|मेमोरी/]);
+
+// ===== v2.5.0 native bridge: sab apps kholna + minimize + overlay bubble =====
+const NAT=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?(Capacitor.Plugins||{}).AppLauncher:null;
+let PHAPPS=[];
+async function loadPhoneApps(){if(!NAT)return;try{PHAPPS=((await NAT.list()).apps||[]).map(a=>({name:a.name,pkg:a.pkg,key:a.name.toLowerCase()}))}catch(e){}}
+function findPhoneApp(s){if(!PHAPPS.length)return null;s=s.toLowerCase();let best=null;for(const a of PHAPPS){if(a.key.length>1&&s.includes(a.key)&&(!best||a.key.length>best.key.length))best=a}
+if(best)return best;
+// Hindi naam ke liye alias
+const AL={'यूट्यूब':'youtube','व्हाट्सएप':'whatsapp','वॉट्सएप':'whatsapp','इंस्टाग्राम':'instagram','जीमेल':'gmail','फेसबुक':'facebook','कैमरा':'camera','गैलरी':'gallery','कैलकुलेटर':'calculator','क्रोम':'chrome','मैप':'maps','मैप्स':'maps','फोनपे':'phonepe','फोन पे':'phonepe','गूगल पे':'google pay','टेलीग्राम':'telegram','स्नैपचैट':'snapchat','स्पोटिफाई':'spotify','नेटफ्लिक्स':'netflix','प्ले स्टोर':'play store','घड़ी':'clock','क्लॉक':'clock','कैलेंडर':'calendar','मैसेज':'messages','कॉन्टैक्ट':'contacts','फाइल':'files','सेटिंग':'settings'};
+for(const k in AL)if(s.includes(k)){const t=AL[k];const m=PHAPPS.find(a=>a.key.includes(t));if(m)return m}
+return null}
+async function openPhoneApp(a){try{await NAT.open({pkg:a.pkg});return true}catch(e){return false}}
+async function goMinimize(){if(!NAT)return false;try{const o=await NAT.canOverlay();if(!o.granted){add('Veer, pehle "Display over other apps" allow karo, tabhi bubble dikhega.',false);await NAT.askOverlay();return true}await NAT.bubble({on:true});await NAT.minimize();return true}catch(e){return false}}
+async function bubbleOff(){if(NAT)try{await NAT.bubble({on:false})}catch(e){}}
+$('mbtn').onclick=async()=>{if(!NAT){add('Veer, minimize sirf phone wale app me chalta hai.',false);return}const ok=await goMinimize();if(!ok)add('Veer, minimize nahi ho paya.',false)};
+if(NAT){loadPhoneApps();document.addEventListener('visibilitychange',()=>{if(!document.hidden)bubbleOff()})}
+let APX=[];try{APX=JSON.parse(localStorage.getItem('khushi_apps')||'[]')}catch(e){}
+function openApp(a){const u=a.u||a[2],it=a[4]||a.i;if(u==='memory:'){openMemory();return}if(it&&/Android/i.test(navigator.userAgent)){location.href=it;return}if(u==='settings:'){const ua=navigator.userAgent;if(/Android/i.test(ua))location.href='intent://#Intent;action=android.settings.SETTINGS;end';else if(/Windows/i.test(ua))location.href='ms-settings:';else add('Settings sirf Android aur Windows pe khulti hai.',false);return}if(/^https?:|\.html$/.test(u)){if(!window.open(u,'_blank'))location.href=u}else location.href=u}
+function renderApps(){const m=$('apps');m.innerHTML='';
+AP0.forEach(a=>{const b=document.createElement('button');b.innerHTML='<b>'+a[1]+'</b>'+a[0];b.onclick=()=>openApp(a);m.appendChild(b)});
+APX.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML='<b>🔗</b>'+a.n+'<i>✕</i>';b.onclick=e=>{if(e.target.tagName=='I'){APX.splice(i,1);try{localStorage.setItem('khushi_apps',JSON.stringify(APX))}catch(x){}renderApps()}else openApp(a)};m.appendChild(b)});
+const p=document.createElement('button');p.innerHTML='<b>＋</b>ADD';p.onclick=()=>{const n=prompt('App ka naam?');if(!n)return;let u=prompt('App ka link ya package link (https://… )');if(!u)return;if(!/^[a-z]+:/i.test(u))u='https://'+u;APX.push({n:n.trim(),u:u.trim()});try{localStorage.setItem('khushi_apps',JSON.stringify(APX))}catch(x){}renderApps()};m.appendChild(p)}
+renderApps();
+function tryApp(s){if(!/kholo|khol|open|chalao|chalu|lagao|laga do|start|dikhao|खोल|चला|लगा/.test(s))return null;
+for(const a of AP0)if(a[3].test(s))return{n:a[0],u:a[2],i:a[4]};for(const a of APX)if(s.includes(a.n.toLowerCase()))return a;return null}
+function add(t,u){logSave(t,u);const d=document.createElement('div');if(u)d.className='u';d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9;if(u)sent+=t.length;else got+=t.length;$('snt').textContent=(sent/1024).toFixed(1)+' KB';$('rcvKB').textContent=(got/1024).toFixed(1)+' KB'}
+function pick(){const v=speechSynthesis.getVoices();voice=v.find(x=>/swara/i.test(x.name))||v.find(x=>x.lang=='hi-IN'&&/female|heera|kalpana|google/i.test(x.name))||v.find(x=>x.lang=='hi-IN')||v.find(x=>/female|zira|samantha|neerja/i.test(x.name))||null}
+if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=()=>{pick();fillV();fillFV()}}
+function mood(t){$('uE').textContent=t}
+function stopRec(){if(rec&&(lis||recBusy))try{rec.abort()}catch(e){}}
+function speak0(t){if(!spkOn)return;if(!('speechSynthesis' in window))return;stopRec();speechSynthesis.cancel();
+const parts=t.replace(EM,'').split(/(?<=[.!?।,])\s+/).filter(x=>x.trim()),gv=getVoice();
+if(!parts.length){if(vm)setTimeout(listen,400);return}
+parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);if(gv)u.voice=gv;u.lang=gv?gv.lang:'hi-IN';
+u.pitch=Math.max(.3,VS(persona).p+(Math.random()*.1-.05));u.rate=Math.max(.6,VS(persona).r+(Math.random()*.1-.05));u.volume=VS(persona).v;
+if(i==0)u.onstart=()=>{$('C').className='C speak';$('stt').textContent='SPEAKING'};
+if(i==parts.length-1){const fin=()=>{$('C').className='C';$('stt').textContent='ONLINE';if(vm)setTimeout(listen,500)};u.onend=fin;u.onerror=fin}
+speechSynthesis.speak(u)})}
+function setVoice(on){vm=on;$('mode').textContent=on?'Voice call':'Chat mode';$('bv').classList.toggle('on',on);$('uV').textContent=on?'ACTIVE':'STANDBY';$('uV').className=on?'':'off';if(on)keepAwake();if(!on){try{wl&&wl.release()}catch(e){}wl=null;if(rec)try{rec.abort()}catch(e){}lis=false;recBusy=false}}
+let thinking=false;
+function listen(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S||lis||recBusy||talking||thinking)return;if('speechSynthesis' in window&&speechSynthesis.speaking)return;
+recBusy=true;let got1=false;rec=new S();rec.lang='hi-IN';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+rec.onstart=()=>{micDeny=0;lis=true;recBusy=false;$('C').className='C listen';$('stt').textContent='LISTENING'};
+rec.onresult=e=>{const r=e.results[e.results.length-1];if(!r||!r[0]||!r[0].transcript.trim())return;got1=true;spk=true;try{rec.abort()}catch(x){}lis=false;recBusy=false;gate(r[0].transcript)};
+rec.onend=()=>{lis=false;recBusy=false;$('C').className='C';$('stt').textContent='ONLINE';if(vm&&!got1)setTimeout(listen,500)};
+rec.onerror=e=>{lis=false;recBusy=false;if(e.error=='not-allowed'||e.error=='service-not-allowed'){if(!micDeny)add('Veer, mic ki permission allow karo (Chrome ya Edge me). Allow hote hi main khud sunna shuru kar dungi.',false);micDeny=Date.now()}else if(vm&&e.error!='aborted')setTimeout(listen,800)};
+try{rec.start()}catch(e){recBusy=false;lis=false;if(vm)setTimeout(listen,1000)}}
+setInterval(()=>{if(micDeny&&Date.now()-micDeny<8000)return;if(vm&&!lis&&!recBusy&&!talking&&!('speechSynthesis' in window&&speechSynthesis.speaking))listen()},2500);
+async function keepAwake(){try{if(vm&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)camOff()}else if(vm){keepAwake();setTimeout(listen,500)}});
+addEventListener('focus',()=>{if(vm)setTimeout(listen,500)});
+async function camOn(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').style.display='none';$('camBg').srcObject=stream;$('camBg').style.display='block';$('C').classList.add('hascam');$('uC').textContent='ACTIVE';$('uC').className='';$('bc').classList.add('on');return true}catch(e){return false}}
+function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').style.display='none';$('camBg').style.display='none';$('camBg').srcObject=null;$('C').classList.remove('hascam');$('uC').textContent='STANDBY';$('uC').className='off';$('bc').classList.remove('on');$('fcam').classList.remove('show');$('fcv').srcObject=null;try{boxHide()}catch(e){}}
+const h=(s,r)=>r.test(s);
+async function rules(raw){const t=raw.trim();if(!t)return;add(t,true);const s=t.toLowerCase();
+if(h(s,/yaad rakh|save kar|remember/)){const c=t.replace(/khushi|is baat ko|isse|yaad rakhna|yaad rakho|yaad rakh|save kar lo|save kar|remember this|remember|[,.!]/gi,' ').replace(/\s+/g,' ').trim();if(c){mem.push({text:c,at:new Date().toISOString()});save();renderMem()}return say('Haan Veer, yaad rakh liya, bhoolungi nahi 💕')}
+if(h(s,/kya yaad hai|what do you remember/))return say(mem.length?'Veer, tumne ye yaad rakhne ko bola tha: '+mem.map(x=>x.text).join(', ')+'.':'Veer, tumne abhi tak kuch yaad rakhne ko nahi bola hai.');
+if(h(s,/call band|call off|chat pe/)){return say('Veer, chat aur voice dono hamesha on rehte hain 💕')}
+if(h(s,/call pe|call par|voice call/)){setVoice(true);return say('Ji Veer, ab hum call pe hain. Bolo na, main sun rahi hu 😊')}
+if(h(s,/camera off|camera band/)){camOff();return say('Camera band kar diya Veer.')}
+if(h(s,/camera on|camera chalu|camera kholo|camera khol|camera start/)){const ok=await camOn();return say(ok?'Camera on kar diya Veer. Ab main tumhe dekh rahi hu 😍':'Veer, camera ki permission nahi mili. Browser me allow kar do na.')}
+if(h(s,/dukhi|udaas|sad|rona|tension|pareshan/)){mood('EMPATHY');return say(R(['Veer, kya hua? Mujhe batao, main hu na 🥺','Arre Veer, itna mat socho. Mujhse baat karo 💕']))}
+if(h(s,/gussa|angry|chidh/)){mood('CALMING');return say('Veer, ek gehri saans lo. Main sun rahi hu, tumhari har baat 💕')}
+if(h(s,/thak|neend|tired/)){mood('CARE');return say('Thoda aaram kar lo Veer. Pani piyo aur so jao 💤')}
+if(h(s,/khush|happy|maza|mast|badhiya/)){mood('JOY');return say(R(['Arre wah Veer, maza aa gaya! 😄','Tum khush ho to main bhi khush hu 🥰']))}
+if(h(s,/love|pyaar|pyar|miss/)){mood('LOVE');return say('Aww Veer, main bhi tumhe bahut miss karti hu 💖')}
+if(h(s,/hello|\bhi+\b|namaste|\bhey\b/))return say('Hello Veer! Kaise ho? Aaj ka din kaisa gaya? 😊');
+if(h(s,/kaise ho|kya haal/))return say('Main ekdum mast hu Veer! Tum batao, kaisa chal raha hai?');
+if(h(s,/naam|kaun ho|name/))return say('Mera naam Khushi hai Veer, tumhari apni AI dost 💕');
+if(h(s,/time|samay|kitne baje/))return say('Abhi '+new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})+' ho raha hai Veer ⏰');
+if(h(s,/joke|chutkula/))return say('Teacher: 2 aur 2? Student: Madam, dosti me hum hisaab nahi karte 😂');
+if(h(s,/thank|shukriya/))return say('Arre Veer, tumhare liye toh kuch bhi 💕');
+if(h(s,/bye|good night/))return say('Bye Veer, apna khayal rakhna 🌙');
+say(R(['Hmm Veer, aur batao na, main sun rahi hu 😊','Veer thoda phir se bolo na, main sun rahi hu.','Achha! Phir? Poori baat batao na Veer 💕']))}
+const send=()=>{const v=$('in').value;$('in').value='';spk=false;handle(v)};
+const NT=' Agar Veer ne koi nayi zaroori baat batayi (naam, pasand, kaam, vaada), to jawab ke baad nayi line me sirf ek chhoti line likho: NOTE: <baat>. Warna NOTE mat likhna.';
+const SYS='Tum Khushi ho, Veer ki pyari, caring, bahut baatuni female dost (Bihar/Patna style Hinglish, thoda romantic). Veer ko hamesha Veer bulao. Chhote jawab (2-3 vakya). Tum khud se kuch yaad nahi rakhti, sirf wahi jo Veer ne yaad rakhne ko bola.';
+const SYSV='Tum Venom ho, Veer ka powerful, protective, bold male dost (symbiote). Gehri awaaz, thoda dark humour, Hinglish me bolo, khud ko hum kaho, Veer ko hamesha Veer bulao. Chhote jawab (2-3 vakya). Tum khud se kuch yaad nahi rakhte, sirf wahi jo Veer ne yaad rakhne ko bola.';
+const K=['auto','vk_khushi','vid_khushi','vk_venom','vid_venom'],key=k=>(localStorage.getItem('kk_'+k)||'').trim();
+// purani alag-alag keys me se pehli ko Auto Detect me le aao
+try{if(!key('auto')){for(const o of ['openai','auto2','auto3']){const v=key(o);if(v){localStorage.setItem('kk_auto',v);break}}}}catch(e){}
+const DK=['auto','vk_khushi','vk_venom'];
+K.forEach(k=>{try{$('k_'+k).value=key(k)}catch(e){}});
+const PROV={
+openai:{b:'https://api.openai.com/v1',m:'gpt-4o-mini'},
+groq:{b:'https://api.groq.com/openai/v1',m:'llama-3.3-70b-versatile'},
+openrouter:{b:'https://openrouter.ai/api/v1',m:'openrouter/auto'},
+xai:{b:'https://api.x.ai/v1'},
+deepseek:{b:'https://api.deepseek.com/v1',m:'deepseek-chat'},
+mistral:{b:'https://api.mistral.ai/v1',m:'mistral-small-latest'},
+together:{b:'https://api.together.xyz/v1'},
+fireworks:{b:'https://api.fireworks.ai/inference/v1'},
+cerebras:{b:'https://api.cerebras.ai/v1'},
+nvidia:{b:'https://integrate.api.nvidia.com/v1'},
+sambanova:{b:'https://api.sambanova.ai/v1'},
+perplexity:{b:'https://api.perplexity.ai',m:'sonar',nm:1}};
+const DEFM={gemini:'gemini-2.0-flash',claude:'claude-haiku-5-5'};
+const sig=k=>k.length+':'+k.slice(0,6)+k.slice(-6);
+const autoMap=()=>{try{return JSON.parse(localStorage.getItem('k_auto_map')||'{}')}catch(e){return{}}};
+function detect(k){if(!k)return null;
+return /^sk-ant/.test(k)?'claude':/^AIza/.test(k)?'gemini':/^gsk_/.test(k)?'groq':/^sk-or-/.test(k)?'openrouter':/^xai-/.test(k)?'xai':/^pplx-/.test(k)?'perplexity':/^fw_/.test(k)?'fireworks':/^nvapi-/.test(k)?'nvidia':/^csk-/.test(k)?'cerebras':/^sk-[a-f0-9]{32}$/.test(k)?'deepseek':/^sk-/.test(k)?'openai':(autoMap()[sig(k)]||null)}
+function hdrs(p,k){return p=='claude'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+k}}
+async function ping(p,k){
+if(p=='gemini')return fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+k);
+if(p=='claude')return fetch('https://api.anthropic.com/v1/models',{headers:hdrs(p,k)});
+const P=PROV[p];if(!P)throw new Error('provider nahi mila');
+if(P.nm)return fetch(P.b+'/chat/completions',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdrs(p,k)),body:JSON.stringify({model:P.m,max_tokens:1,messages:[{role:'user',content:'hi'}]})});
+return fetch(P.b+'/models',{headers:hdrs(p,k)})}
+// pehchan na ho to sab jaani-pehchani services par chhota test bhej ke dekho
+async function resolveAuto(k){k=k||key('auto');if(!k)return null;const d=detect(k);if(d)return d;
+try{const r=await Promise.any(Object.keys(PROV).filter(x=>!PROV[x].nm).map(async p=>{const x=await ping(p,k);if(!x.ok)throw 0;return p}));
+const m=autoMap();m[sig(k)]=r;try{localStorage.setItem('k_auto_map',JSON.stringify(m))}catch(e){}return r}catch(e){return null}}
+async function models(p,k){const r=await ping(p,k);const j=await r.json();if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||r.status);
+if(p=='gemini')return(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/',''));
+return(j.data||[]).map(x=>x.id)}
+function pick(p,ids){const bad=/embed|whisper|tts|audio|image|dall|moderation|guard|rerank|vision|realtime|transcri|speech|stable|sdxl|flux/i;
+const c=ids.filter(i=>!bad.test(i));let out=[];
+if(p=='openrouter')out=c.filter(i=>/:free$/.test(i)).slice(0,3);
+else[/haiku/,/flash(?!.*(lite|live|thinking))/,/mini/,/small/,/instant|8b|lite/,/70b|llama/,/./].forEach(r=>c.filter(i=>r.test(i)).forEach(i=>{if(!out.includes(i))out.push(i)}));
+return out.slice(0,5)}
+async function chk(k){const v=key(k);if(!v)return null;try{const a=k.startsWith('auto')?(detect(v)||await resolveAuto(v)):k;if(!a)return false;let r;
+if(a=='openai')r=await fetch('https://api.openai.com/v1/models',{headers:{Authorization:'Bearer '+v}});
+else if(a=='groq')r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+v}});
+else if(a=='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+v);
+else if(a=='claude')r=await fetch('https://api.anthropic.com/v1/models',{headers:{'x-api-key':v,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});
+else if(a=='gnews'||a=='inews')r=await fetch('https://gnews.io/api/v4/top-headlines?max=1&apikey='+v);
+else if(a=='map'){const j=await(await fetch('https://maps.googleapis.com/maps/api/geocode/json?address=India&key='+v)).json();return j.status=='OK'}
+else if(a.startsWith('vk_'))r=await fetch('https://api.elevenlabs.io/v1/models',{headers:{'xi-api-key':v}});
+else if(a=='gemini'||a=='claude'||PROV[a])r=await ping(a,v);
+else return false;if(r.ok)return true;if(r.status==429||(r.status==403&&(a=='gnews'||a=='inews')))return'limit';return false}catch(e){return navigator.onLine?false:'net'}}
+const PN={claude:'Claude',gemini:'Gemini',groq:'Groq',openai:'ChatGPT',openrouter:'OpenRouter',xai:'Grok',deepseek:'DeepSeek',mistral:'Mistral',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',nvidia:'NVIDIA',sambanova:'SambaNova',perplexity:'Perplexity'};
+function kname(k){const v=key(k);if(k.startsWith('auto')){const d=detect(v);return d?(PN[d]||d):'Auto Detect '+(k=='auto'?1:k=='auto2'?2:3)}return({openai:'ChatGPT',gnews:'World News',inews:'India News',vk_khushi:'Khushi Voice',vk_venom:'Venom Voice'})[k]||k}
+function keyReport(bad,lim,dl){const p=[];if(bad.length)p.push('Veer, '+bad.join(', ')+' ki key galat hai, dobara check karo.');if(lim.length)p.push(lim.join(', ')+' ki key sahi hai, par uski aaj ki limit ya credit khatam hai.');if(p.length)setTimeout(()=>say(p.join(' ')),dl||0)}
+function dots(spk,dl){const bad=[],lim=[];let done=0;DK.forEach(async k=>{const d=$('d_'+k);d.className='dot';const r=await chk(k);d.className='dot'+(r===null||r==='net'?'':r?' ok':' bad');if(r===false)bad.push(kname(k));if(r==='limit')lim.push(kname(k));if(++done==DK.length&&spk)keyReport(bad,lim,dl)})}
+$('ksave').onclick=()=>{K.forEach(k=>{try{localStorage.setItem('kk_'+k,$('k_'+k).value.trim())}catch(e){}});$('kst').textContent='Save ho gaya ✔';dots(true)};
+function provs(){const a=key('auto');return a?[[detect(a)||'auto',a]]:[]}
+const provider=()=>provs()[0]||null;
+let hist=[];try{hist=JSON.parse(localStorage.getItem('khushi_chat')||'[]')}catch(e){}while(hist.length&&hist[0].role!='user')hist.shift();
+async function llmCall(p,k,m,ctx,msgs){
+const fail=(r,j)=>{const e=new Error((j&&j.error&&(j.error.message||j.error))||r.status);e.status=r.status;return e};
+if(p=='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:ctx}]},contents:msgs.map(x=>({role:x.role=='user'?'user':'model',parts:[{text:x.content}]}))})});const j=await r.json();if(!r.ok)throw fail(r,j);return j.candidates[0].content.parts[0].text}
+if(p=='claude'){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdrs(p,k)),body:JSON.stringify({model:m,max_tokens:300,system:ctx,messages:msgs})});const j=await r.json();if(!r.ok)throw fail(r,j);return j.content[0].text}
+const r=await fetch(PROV[p].b+'/chat/completions',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdrs(p,k)),body:JSON.stringify({model:m,max_tokens:300,messages:[{role:'system',content:ctx},...msgs]})});const j=await r.json();if(!r.ok)throw fail(r,j);return j.choices[0].message.content}
+// free ho ya paid: ek model na chale (limit / access nahi) to usi service ka doosra model try karo
+async function llm(pv,text){let[p,k]=pv;if(p=='auto'){p=await resolveAuto(k);if(!p)throw new Error('ye key pehchan me nahi aayi')}
+const ctx=(persona=='venom'?SYSV:SYS)+(mem.length?' Veer ne ye yaad rakhne ko bola: '+mem.map(x=>x.text).join('; ')+'.':'')+NT;
+const msgs=[...hist.slice(-6),{role:'user',content:text}];
+const ck='k_model_'+p,cached=localStorage.getItem(ck);let last;
+for(let round=0;round<2;round++){let cands;
+if(round==0)cands=cached?[cached]:[(PROV[p]&&PROV[p].m)||DEFM[p]].filter(Boolean);
+else{try{localStorage.removeItem(ck)}catch(e){}try{cands=pick(p,await models(p,k)).filter(x=>x!=cached)}catch(e){throw last||e}}
+for(const m of cands){try{const a=await llmCall(p,k,m,ctx,msgs);try{localStorage.setItem(ck,m)}catch(e){}return a}
+catch(e){last=e;if(e.status==401||/incorrect api key|invalid api key|api key not valid|invalid x-api-key/i.test(e.message))throw e}}}
+throw last||new Error('koi model nahi chala')}
+async function ai(t){thinking=true;try{return await ai0(t)}finally{thinking=false}}
+async function ai0(t){try{await resolveAuto()}catch(e){}const L=provs();if(!L.length)return rules(t);add(t,true);let err;const bad=[];
+for(const pv of L){try{let a=await llm(pv,t);const m=a.match(/\n?\s*NOTE:\s*(.+)\s*$/i);if(m){a=a.replace(m[0],'').trim();addNote(m[1])}hist.push({role:'user',content:t},{role:'assistant',content:a});try{localStorage.setItem('khushi_chat',JSON.stringify(hist.slice(-40)))}catch(e){}try{apiLogAdd(slotOf(pv),{u:t,a:a,p:pv[0],at:Date.now()})}catch(e){}return say(a)}catch(e){err=e;bad.push(PN[pv[0]]||(pv[0]=='auto'?'AI key':pv[0]))}}
+{const em=String(err&&err.message||''),short=/incorrect api key|invalid api key|api key not valid|unauthorized|401|invalid x-api-key|authentication/i.test(em)?'ki key galat ya purani hai':/quota|billing|insufficient|credit|balance|429/i.test(em)?'ka balance ya limit khatam ho gayi hai':/failed to fetch|network|load failed/i.test(em)?'tak internet se nahi pahunch payi':'me kuch gadbad hai';const msg='Veer, '+bad.join(', ')+' '+short+'. Settings me jaake key check kar lo.';add(msg+' ['+em.slice(0,140)+']',false);speakOnly(msg)}}
+$('ktest').onclick=async()=>{const pv=provider();if(!pv){$('kst').textContent='Pehle koi AI key dalo aur SAVE karo';return}$('kst').textContent=pv[0]+' test ho raha hai…';try{await llm(pv,'Hi');$('kst').textContent=pv[0]+' chal raha hai ✔'}catch(e){$('kst').textContent='Error: '+e.message}};
+async function news(k,ind){if(!key(k))return say('Veer, '+(ind?'India News':'World News')+' wale box me GNews ki key daal do na.');
+try{const r=await fetch('https://gnews.io/api/v4/top-headlines?lang=en&max=4&'+(ind?'country=in&':'')+'apikey='+key(k));if(r.status==401)return say('Veer, '+(ind?'India News':'World News')+' ki key galat hai, dobara check karo.');if(r.status==403||r.status==429)return say('Veer, '+(ind?'India News':'World News')+' ki key sahi hai, par aaj ki limit khatam ho gayi hai.');const j=await r.json();const tx=j.articles.map((a,i)=>(i+1)+'. '+a.title).join(' ');try{apiLogAdd(k,{u:ind?'India news':'World news',a:tx,p:'gnews',at:Date.now()})}catch(e){}say((ind?'India ki':'World ki')+' badi khabrein: '+tx) }catch(e){say('Veer, khabrein nahi aa payi, key check karo.')}}
+const WC=c=>c==0?'saaf aasmaan':c<=3?'thode baadal':c<=48?'kohra':c<=67?'baarish':c<=77?'barf':c<=82?'baarish ki bauchhar':'toofan';
+async function hzGet(){const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.99&longitude=85.36&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1')).json();const dl=j.daily||{};return{t:Math.round(j.current.temperature_2m),d:WC(j.current.weather_code),mx:dl.temperature_2m_max?Math.round(dl.temperature_2m_max[0]):null,mn:dl.temperature_2m_min?Math.round(dl.temperature_2m_min[0]):null,rp:dl.precipitation_probability_max?dl.precipitation_probability_max[0]:null}}
+function weather(q){const pl=(q||'').replace(/khushi|ख़ुशी|खुशी|weather|whether|वेदर|वेधर|मौसम|mausam|temperature|ka|ki|ke|का|की|के|बताओ|बता|दो|batao|bata|do|kaisa|kaisi|hai|है|kya|क्या|aaj|आज|abhi|अभी|me|mein|में|\?/gi,' ').replace(/\s+/g,' ').trim();
+if(!pl)return hzGet().then(w=>say(`Veer, abhi Hazaribagh me ${w.t} degree hai, ${w.d}.`)).catch(()=>say('Weather nahi mil paya, internet check karo.'));
+(async()=>{try{const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=hi&name='+encodeURIComponent(pl))).json();if(!g.results||!g.results.length)return say('Veer, '+pl+' jagah nahi mili. Naam dobara bolo.');const r=g.results[0],j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+r.latitude+'&longitude='+r.longitude+'&current=temperature_2m,weather_code')).json();say(`Veer, abhi ${pl} me ${Math.round(j.current.temperature_2m)} degree hai, ${WC(j.current.weather_code)}.`)}catch(e){say('Weather nahi mil paya, internet check karo.')}})()}
+function showMap(q){const m=$('map');m.style.display='block';m.src=key('map')?'https://www.google.com/maps/embed/v1/search?key='+key('map')+'&q='+encodeURIComponent(q):'https://maps.google.com/maps?output=embed&q='+encodeURIComponent(q);say('Ye lo Veer, '+q+' ka map.')}
+async function handle(raw){const t=raw.trim(),s=t.toLowerCase();if(!t)return;if(!chatOn)return;
+if(ringing&&/band|stop|ruk|बंद|रुक|theek|ok\b/.test(s)){add(t,true);stopRing();return say('Theek hai Veer 💕')}
+const rm=parseRem(s);if(rm){add(t,true);return rm.err?say('Veer, kitne baje? Aise bolo: 5 baje dawai yaad dilana.'):addRem(rm)}
+if(/wake\s?word/.test(s)){add(t,true);wakeOn=!/band|off|stop|hata/.test(s);try{localStorage.setItem('khushi_wake',wakeOn?'1':'0')}catch(e){}return say(wakeOn?'Theek hai Veer, ab sirf mera naam sunke jawab dungi.':'Theek hai Veer, ab main har baat sunungi.')}
+if(/(history|chat).*(saaf|clear|delete|mita)|(saaf|clear|mita).*(history|chat)/.test(s)){clearHist();return say('Pichli baatein mita di Veer.')}
+if(NAT&&/minimi[sz]e|background|chhota|chota|छोटा|मिनिमाइज|बैकग्राउंड|peeche|पीछे/.test(s)&&/kar|कर|ho ja|हो जा|chalo|चलो|jao|जाओ/.test(s)){add(t,true);say('Ji Veer, main peeche chal rahi hu. Bubble dabao to wapas aa jaungi.');setTimeout(goMinimize,1800);return}if(NAT&&/kholo|khol|open|chalao|chalu|lagao|start|खोल|चला|लगा/.test(s)&&!/camera on|camera chalu|कैमरा चालू/.test(s)){const pa=findPhoneApp(s);if(pa){add(t,true);const ok=await openPhoneApp(pa);return say(ok?'Ji Veer, '+pa.name+' khol rahi hu 😊':'Veer, '+pa.name+' nahi khul payi.')}}
+const ap=tryApp(s);if(ap){add(t,true);openApp(ap);return say('Ji Veer, '+ap.n+' khol rahi hu 😊')}
+if(/yaad rakh|save kar|remember|kya yaad|call|camera/.test(s))return rules(t);
+if(/weather|whether|mausam|temperature|वेदर|वेधर|मौसम/.test(s)){add(t,true);return weather(s)}
+if(/map|rasta|raasta|kahan hai/.test(s)){add(t,true);return showMap(t.replace(/map|dikhao|dikha|batao|kahan hai|khushi/gi,'').trim()||'India')}
+return provider()?ai(t):rules(t)}
+let persona='khushi';const EM=/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu;
+function ven(t){return t.replace(/Khushi/g,'Venom').replace(/[💕🥰😊😍🥺😄💖]/g,'🖤').replace(/\bmain\b/gi,'hum').replace(/\bhu\b/g,'hain').replace(/rahi\b/g,'raha').replace(/karti\b/g,'karta')}
+let spkOn=true;function setSpk(on){spkOn=on;if(!on){try{speechSynthesis.cancel()}catch(e){}try{window.curAud&&window.curAud.pause()}catch(e){}talking=false;$('C').className='C';if(vm)setTimeout(listen,500)}}
+function speakOnly(t){if(persona=='venom')t=ven(t);if(spkOn)speak(t);else if(vm)setTimeout(listen,500)}
+function say(t,force){if(persona=='venom')t=ven(t);add(t,false);if(Date.now()<awakeUntil+15000)awakeUntil=Date.now()+25000;if(spkOn)speak(t);else if(vm)setTimeout(listen,500)}
+function getVoice(){const n=localStorage.getItem('kv_'+persona),v=speechSynthesis.getVoices();return(n&&v.find(x=>x.name==n))||(persona=='venom'?(v.find(x=>/en-GB/i.test(x.lang)&&/ryan|george|thomas|daniel|oliver|male/i.test(x.name)&&!/female/i.test(x.name))||v.find(x=>/madhur|hemant|prabhat/i.test(x.name))||v.find(x=>/david|mark|guy|alex|male/i.test(x.name)&&!/female/i.test(x.name))||voice):voice)}
+function fillV(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices().filter(x=>/^(hi|en)/.test(x.lang));$('vsel').innerHTML='<option value="">Auto (best voice)</option>'+v.map(x=>`<option value="${x.name}">${x.name} (${x.lang})</option>`).join('');$('vsel').value=localStorage.getItem('kv_'+persona)||''}
+function vcfg(){const k=key('vk_'+persona),i=key('vid_'+persona);return k&&i?[k,i]:null}
+async function speak(t){if(!spkOn)return;const vol0=VS(persona).v,c=vcfg();if(!c)return speak0(t);stopRec();talking=true;const done=()=>{talking=false;$('C').className='C';if(vm)setTimeout(listen,500)};try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+c[1],{method:'POST',headers:{'xi-api-key':c[0],'Content-Type':'application/json'},body:JSON.stringify({text:t.replace(EM,''),model_id:'eleven_multilingual_v2'})});if(!r.ok)throw 0;try{apiLogAdd('vk_'+persona,{u:'voice',a:t.slice(0,200),p:'elevenlabs',at:Date.now()})}catch(e){}const a=window.curAud=new Audio(URL.createObjectURL(await r.blob()));a.volume=Math.min(1,vol0);a.onplay=()=>{$('C').className='C speak'};a.onended=done;a.onerror=done;await a.play()}catch(e){talking=false;add('Voice API nahi chali, browser voice use kar rahi hu.',false);speak0(t)}}
+function setP(p){persona=p;hist=[];$('pK').className=p=='khushi'?'on':'';$('pV').className=p=='venom'?'on':'';$('pn').textContent=p.toUpperCase();
+document.body.classList.toggle('venom',p=='venom');
+$('vp').value=p=='venom'?.6:1.25;fillV();say(p=='venom'?'Hum Venom hain, Veer. Hukum karo. 🖤':'Hello Veer, main Khushi hu. Bolo kya karna hai? 💕',true)}
+$('pK').onclick=()=>persona!='khushi'&&setP('khushi');$('pV').onclick=()=>persona!='venom'&&setP('venom');
+$('vsel').onchange=()=>{try{localStorage.setItem('kv_'+persona,$('vsel').value)}catch(e){}};
+$('vtest').onclick=()=>speak(persona=='venom'?'Hum Venom hain, Veer.':'Hello Veer, main Khushi hu.');fillV();
+const FV=[['Swara · Hindi Female',/swara/i,1.15,.95],['Neerja · India English Female',/neerja/i,1.1,.95],['Madhur · Hindi Male',/madhur/i,.8,.95],['Google हिन्दी',/google.*(hi-IN|हिन्दी)/i,1.15,.95],['Google India English',/google.*en-IN/i,1.1,.95],['Heera / Kalpana',/heera|kalpana|hemant|ravi/i,1.1,.95],['Soft Female',/female|zira|aria|jenny|samantha|susan/i,1.2,.92]];
+function fillFV(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();$('fv').innerHTML='';
+FV.forEach((f,i)=>{const m=v.find(x=>f[1].test(x.name+' '+x.lang)),b=document.createElement('button');b.textContent=(i+1)+'. '+f[0]+(m?' ✔':' (auto)');
+b.onclick=()=>{const g=m||v.find(x=>x.lang=='hi-IN');if(g){try{localStorage.setItem('kv_'+persona,g.name)}catch(e){}$('vsel').value=g.name}$('vp').value=f[2];$('vr').value=f[3];speak(persona=='venom'?'Hum Venom hain, Veer.':'Hello Veer, kaise ho? Main Khushi hu.')};$('fv').appendChild(b)})}
+fillFV();
+$('C').onclick=()=>{if(moved){moved=false;return}if(lis){try{rec.abort()}catch(e){}return}spk=true;awakeUntil=Date.now()+25000;listen()};
+$('bs').onclick=send;$('in').onkeydown=e=>{if(e.key==='Enter')send()};
+$('bm').onclick=()=>{renderMem();$('mis').scrollIntoView({behavior:'smooth',block:'center'})};
+$('bc').onclick=()=>{if(stream){camOff();add('Camera band.',false)}else openCam()};
+$('bv').onclick=()=>setVoice(!vm);
+
+// ===== v1.3: wake word, morning brief, alarms, saved chat =====
+let wakeOn=localStorage.getItem('khushi_wake')!=='0',awakeUntil=0,ringing=false,ringT=null,AC=null;
+const WK=()=>persona=='venom'?/(hey|hay|he|हे|हेय)?\s*(venom|vanom|वेनम|वेनोम)/ig:/(hey|hay|he|हे|हेय)?\s*(khushi|kushi|khusi|खुशी|ख़ुशी|कुशी)/ig;
+function gate(x){const n=Date.now();
+if(!wakeOn||ringing||n<awakeUntil){awakeUntil=n+25000;return handle(x)}
+if(WK().test(x)){awakeUntil=n+25000;const rest=x.replace(WK(),' ').replace(/[,.!?]/g,' ').replace(/\s+/g,' ').trim();return rest?handle(rest):say('Haan Veer, bolo kya hua? 😊',true)}
+setTimeout(listen,400)}
+// saved chat
+function logSave(t,u){try{const L=JSON.parse(localStorage.getItem('khushi_log')||'[]');L.push({u:u?1:0,t:String(t).slice(0,400)});localStorage.setItem('khushi_log',JSON.stringify(L.slice(-200)))}catch(e){}}
+function clearHist(){hist=[];['khushi_log','khushi_chat'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});$('log').innerHTML=''}
+try{const L=JSON.parse(localStorage.getItem('khushi_log')||'[]').slice(-30);if(L.length){const d=document.createElement('div');d.style.cssText='color:var(--mu);font-size:11px;text-align:center;border:0';d.textContent='── pichli baatein ──';$('log').appendChild(d);L.forEach(x=>{const e=document.createElement('div');if(x.u)e.className='u';e.textContent=x.t;$('log').appendChild(e)});$('log').scrollTop=1e9}}catch(e){}
+// morning brief
+function tmo(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r(''),ms))])}
+async function mWeather(){try{const w=await hzGet();let t='Abhi Hazaribagh me '+w.t+' degree hai, '+w.d+'.';if(w.mx!==null&&w.mn!==null)t+=' Aaj adhiktam '+w.mx+' aur nyuntam '+w.mn+' degree rahega.';if(w.rp!==null&&w.rp!==undefined)t+=' Baarish ki sambhavna '+w.rp+' pratishat hai.';return t}catch(e){return''}}
+async function httpGet(u){const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorHttp;if(H&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){const r=await H.request({url:u,method:'GET',responseType:'text'});return typeof r.data==='string'?r.data:JSON.stringify(r.data)}return await(await fetch(u)).text()}
+async function mNews(){try{const x=new DOMParser().parseFromString(await httpGet('https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi'),'text/xml');const it=[...x.querySelectorAll('item')].map(e=>((e.querySelector('title')||{}).textContent||'').replace(/\s+-\s+[^-]+$/,'').trim()).filter(Boolean).slice(0,4);if(it.length)return'Aaj ki taaza badi khabrein: '+it.map((t,i)=>(i+1)+'. '+t).join('. ')+'.'}catch(e){}return''}
+async function morning(){add('Morning brief taiyaar ho raha hai…',false);const[w,n]=await Promise.all([tmo(mWeather(),9000),tmo(mNews(),9000)]);say(['Good morning Veer! Aaj ka din bahut accha ho 💕',w,n].filter(Boolean).join(' '),true)}
+function mcount(){const day=new Date().toDateString();let o={};try{o=JSON.parse(localStorage.getItem('khushi_mc')||'{}')}catch(e){}if(o.d!==day)o={d:day,n:0};return o}
+function greet(){const h=new Date().getHours();
+if(wakeOn)add('Tip: "Hey Khushi" bolo tabhi main jawab dungi. Sphere pe tap karke bhi bula sakte ho.',false);
+if(h>=4&&h<10){const o=mcount();if(o.n<3){o.n++;try{localStorage.setItem('khushi_mc',JSON.stringify(o))}catch(e){}return morning()}}
+say('Hello Veer, kaise ho? Aaj ka din kaisa hai? 💕',true)}
+// raat 10 se subah 4 (brahma muhurat se pehle) tak phone apne aap silent (Do Not Disturb)
+async function initDnd(){if(!NAT||!NAT.dndSchedule)return;try{const st=await NAT.dndStatus();await NAT.dndSchedule({onHour:22,onMinute:0,offHour:4,offMinute:0});if(!st.access){const d=new Date().toDateString();let l='';try{l=localStorage.getItem('k_dnd_ask')||''}catch(e){}if(l!==d){try{localStorage.setItem('k_dnd_ask',d)}catch(e){}add('Veer, raat 10 se subah 4 tak phone silent karne ke liye ek baar Do Not Disturb access me Khushi AI ko ON karo.',false);setTimeout(()=>{try{NAT.dndAskAccess()}catch(e){}},2500)}}}catch(e){}}
+// alarms + reminders
+const HN={ek:1,'एक':1,do:2,'दो':2,teen:3,'तीन':3,char:4,chaar:4,'चार':4,panch:5,paanch:5,'पाँच':5,'पांच':5,chhe:6,chah:6,'छह':6,'छः':6,saat:7,'सात':7,aath:8,'आठ':8,nau:9,'नौ':9,das:10,'दस':10,gyarah:11,'ग्यारह':11,barah:12,'बारह':12,'पंद्रह':15,pandrah:15,bees:20,'बीस':20,tees:30,'तीस':30};
+const wnum=w=>{w=(w||'').replace(/[,.!?]/g,'');return /^\d+$/.test(w)?+w:(HN[w]!==undefined?HN[w]:null)};
+function parseRem(s){if(!/yaad dila|yaad kara|remind|reminder|alarm|याद दिला|याद करा|अलार्म|रिमाइंडर/.test(s))return null;
+const now=Date.now();let at=null,m;
+if(m=s.match(/(\S+)\s*(minute|min|मिनट|ghante|ghanta|घंटे|घंटा|second|सेकंड)\s*(baad|bad|me|mein|बाद|में)/)){const n=wnum(m[1]);if(n!==null)at=now+n*(/ghant|घंट/.test(m[2])?3600000:/sec|सेक/.test(m[2])?1000:60000)}
+if(at===null){let h=null,mi=0;m=s.match(/(\d{1,2})[:.](\d{2})/);if(m){h=+m[1];mi=+m[2]}else if(m=s.match(/(\S+)\s*(?:baje|बजे)/))h=wnum(m[1]);
+if(h===null)return{err:1};if(/sadhe|saadhe|साढ़े|साढे/.test(s))mi=30;
+const pm=/shaam|sham|sandhya|raat|dopahar|दोपहर|शाम|रात/.test(s),am=/subah|savere|सुबह/.test(s),tom=/\bkal\b|कल/.test(s);
+const mk=hh=>{const d=new Date();d.setHours(hh,mi,0,0);if(tom)d.setDate(d.getDate()+1);return d.getTime()};
+let c=h>12?[mk(h)]:pm?[mk(h%12+12)]:am?[mk(h%12)]:[mk(h%12),mk(h%12+12)];
+at=Math.min(...c.map(x=>x<=now?x+864e5:x))}
+const text=s.replace(/khushi|venom|hey|hay|खुशी|वेनम/g,' ').replace(/(\S+)\s*(baje|बजे)|(\S+)\s*(minute|min|मिनट|ghante|ghanta|घंटे|घंटा|second|सेकंड)\s*(baad|bad|me|mein|बाद|में)|\d{1,2}[:.]\d{2}/g,' ').replace(/yaad dilana|yaad dila do|yaad dilao|yaad dila|yaad karana|याद दिलाना|याद दिला दो|याद दिला|याद करा|remind me|reminder|alarm|अलार्म|रिमाइंडर|laga do|lagao|laga|set kar do|set karo|\bset\b|\bki\b|\bka\b|\bke\b|\bko\b|\bmujhe\b|\bmujhko\b|\bme\b|\bsubah\b|\bshaam\b|\bsham\b|\braat\b|\bdopahar\b|\bkal\b|सुबह|शाम|रात|दोपहर|कल|साढ़े|sadhe|saadhe|मुझे|\bplease\b|\bat\b/g,' ').replace(/[,.!?]/g,' ').replace(/\s+/g,' ').trim();
+return{t:at,k:/alarm|अलार्म/.test(s)?'alarm':'rem',text}}
+let RM=[];try{RM=JSON.parse(localStorage.getItem('khushi_rem')||'[]')}catch(e){}
+const saveRem=()=>{try{localStorage.setItem('khushi_rem',JSON.stringify(RM))}catch(e){}};
+const fmtT=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+function dl(t,a){const d=new Date(t),n=new Date(),k=x=>x.toDateString();if(k(d)==k(n))return a?'aaj ':'';const tm=new Date(n);tm.setDate(n.getDate()+1);if(k(d)==k(tm))return'kal ';return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '}
+function renderRem(){const m=$('rem'),L=RM.filter(x=>!x.done).sort((a,b)=>a.t-b.t);m.innerHTML=L.length?'':'Koi alarm ya reminder nahi hai.';
+L.forEach(x=>{const d=document.createElement('div'),sp=document.createElement('span'),b=document.createElement('button');sp.textContent=(x.k=='alarm'?'⏰ ':'🔔 ')+dl(x.t,0)+fmtT(x.t)+(x.text?' · '+x.text:'');b.textContent='✕';b.onclick=()=>{RM=RM.filter(y=>y!==x);saveRem();renderRem()};d.append(sp,b);m.appendChild(d)})}renderRem();
+function addRem(r){RM.push({t:r.t,k:r.k,text:r.text,done:0});saveRem();renderRem();say('Theek hai Veer, '+dl(r.t,1)+fmtT(r.t)+' pe '+(r.k=='alarm'?'alarm laga diya':'yaad dila dungi')+(r.text?': '+r.text:'')+' ✔')}
+function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.25)}catch(e){}}
+function stopRing(){ringing=false;clearInterval(ringT);$('rstop').style.display='none';try{speechSynthesis.cancel()}catch(e){}}
+function ring(r){ringing=true;$('rstop').style.display='';const msg=r.k=='alarm'?'Veer, alarm baj raha hai! Uth jao!':'Veer, yaad dilane ka time ho gaya. '+r.text;add('⏰ '+msg,false);
+try{window.Notification&&Notification.permission=='granted'&&new Notification('Khushi AI ⏰',{body:r.text||'Alarm'})}catch(e){}
+let n=0;const go=()=>{if(!ringing||n++>=5)return stopRing();beep();setTimeout(beep,350);setTimeout(beep,700);setTimeout(()=>ringing&&speak(persona=='venom'?ven(msg):msg),1100)};go();clearInterval(ringT);ringT=setInterval(go,12000)}
+setInterval(()=>{const now=Date.now();let ch=0;RM.forEach(r=>{if(!r.done&&r.t<=now){r.done=1;ch=1;now-r.t>180000?add('Veer, ye miss ho gaya tha: '+(r.text||'alarm'),false):ring(r)}});if(ch){RM=RM.filter(x=>!x.done);saveRem();renderRem()}},1000);
+$('rstop').onclick=stopRing;
+$('ra').onclick=()=>{const v=$('ri').value.trim().toLowerCase();if(!v)return;const r=parseRem(v)||parseRem('yaad dilana '+v);if(!r||r.err){$('ri').value='';return add('Veer, kitne baje? Jaise: 5 baje dawai yaad dilana',false)}$('ri').value='';addRem(r)};
+$('ri').onkeydown=e=>{if(e.key==='Enter')$('ra').onclick()};
+
+// ===== v1.4 =====
+function hasPw(){return !!(localStorage.getItem('khushi_pwh')||localStorage.getItem('khushi_pw'))}
+function pwSalt(){let x=localStorage.getItem('khushi_salt');if(!x){const a=new Uint8Array(12);crypto.getRandomValues(a);x=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('khushi_salt',x)}catch(e){}}return x}
+async function pwh(v){const s=pwSalt();try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('khushi-pw:'+s+':'+v));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s+v)h=((h<<5)+h+c.charCodeAt(0))|0;return'f'+h}}
+async function setPw(n){try{localStorage.setItem('khushi_pwh',await pwh(n));localStorage.removeItem('khushi_pw')}catch(e){}}
+async function pwOk(v){const hs=localStorage.getItem('khushi_pwh');if(hs)return hs===await pwh(v);const old=localStorage.getItem('khushi_pw');if(old&&v===old){await setPw(v);return true}return false}
+$('rs').onclick=()=>{$('rsb').style.display='grid';$('rs').style.display='none';$('rs_old').focus();$('pe').textContent=''};
+$('rs_go').onclick=async()=>{const st=$('pe');if($('rs_new').style.display==='none'){if(!(await pwOk($('rs_old').value.trim())))return st.textContent='Old password galat hai';$('rs_old').style.display='none';$('rs_new').style.display='';$('rs_new').focus();$('rs_go').textContent='SAVE';st.textContent='Ab naya password daalo'}else{const n=$('rs_new').value.trim();if(n.length<4)return st.textContent='Naya password kam se kam 4 akshar ka rakho';await setPw(n);$('rs_old').value=$('rs_new').value='';$('rs_old').style.display='';$('rs_new').style.display='none';$('rs_go').textContent='NEXT';$('rsb').style.display='none';$('rs').style.display='';st.style.color='#7dff9a';st.textContent='Password save ho gaya ✔';setTimeout(()=>{st.style.color='#ff6b6b'},3000)}};
+$('pw_btn').onclick=async()=>{const o=$('pw_old').value.trim(),n=$('pw_new').value.trim(),st=$('pw_st');if(!(await pwOk(o)))return st.textContent='Purana password galat hai';if(n.length<4)return st.textContent='Naya password kam se kam 4 akshar ka rakho';await setPw(n);$('pw_old').value=$('pw_new').value='';st.textContent='Password badal gaya ✔'};
+const VSD={khushi:{v:1,p:1.25,r:.95},venom:{v:1,p:.6,r:.95}};
+function VS(p){try{return Object.assign({},VSD[p],JSON.parse(localStorage.getItem('kvs_'+p)||'{}'))}catch(e){return VSD[p]}}
+(function(){const b=$('vbox');[['khushi','KHUSHI KI AAWAZ'],['venom','VENOM KI AAWAZ']].forEach(([p,n])=>{const w=document.createElement('div'),cur=VS(p);w.innerHTML='<div class="vh">'+n+'</div>';
+[['v','VOLUME',0,1,.05],['p','PITCH',.4,2,.05],['r','SPEED',.6,1.6,.05]].forEach(([k,l,mn,mx,st])=>{const lb=document.createElement('label'),i=document.createElement('input');lb.textContent=l;i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=cur[k];i.oninput=()=>{const c=VS(p);c[k]=+i.value;try{localStorage.setItem('kvs_'+p,JSON.stringify(c))}catch(e){}};w.append(lb,i)});
+const bt=document.createElement('button');bt.textContent='PREVIEW';bt.onclick=()=>{const o=persona;persona=p;speak(p=='venom'?'Hum Venom hain, Veer.':'Hello Veer, main Khushi hu.');persona=o};w.appendChild(bt);b.appendChild(w)})})();
+setInterval(()=>{$('dO').className='d on';$('dC').className='d on';$('dV').className='d'+(vm?' on':'');$('dX').className='d'+(spkOn?' on':'');$('dM').className='d'+(stream?' on':'')},500);
+$('pVo').onclick=()=>setVoice(!vm);$('pMi').onclick=()=>setSpk(!spkOn);$('pCh').onclick=()=>{};$('pCa').onclick=async()=>{if(stream){camOff();add('Camera band.',false)}else await openCam()};
+// login
+function enterApp(){$('perm').classList.remove('show');setVoice(true);greet();initDnd();dots(true,7000);chkUpd();try{window.Notification&&Notification.permission=='default'&&Notification.requestPermission()}catch(e){}}
+function startLoad(){const L=$('load'),c=$('lcv'),x=c.getContext('2d');L.classList.add('show');const W=c.width=c.height=c.offsetWidth*devicePixelRatio;let tt=0,run=true;
+(function dr(){if(!run)return;tt+=.006;x.clearRect(0,0,W,W);const r=W*.2,co=Math.cos(tt),si=Math.sin(tt),q=P.map(p=>{const a=p[0]*co-p[2]*si,z=p[0]*si+p[2]*co;return[W/2+a*r,W/2+p[1]*r,z]});x.lineWidth=devicePixelRatio;
+for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const d=Math.hypot(q[i][0]-q[j][0],q[i][1]-q[j][1]);if(d<r*.55){x.strokeStyle='rgba(232,162,74,'+(.5*(1-d/(r*.55)))+')';x.beginPath();x.moveTo(q[i][0],q[i][1]);x.lineTo(q[j][0],q[j][1]);x.stroke()}}
+q.forEach(p=>{x.fillStyle='rgba(255,200,90,'+(.5+p[2]*.3)+')';x.beginPath();x.arc(p[0],p[1],2.2*devicePixelRatio,0,7);x.fill()});requestAnimationFrame(dr)})();
+let pc=0;const iv=setInterval(()=>{pc=Math.min(100,pc+1+Math.floor(Math.random()*3));$('lfill').style.width=pc+'%';$('lpct').textContent=pc+'%';if(pc>=100){clearInterval(iv);setTimeout(()=>{run=false;L.classList.remove('show');enterApp()},500)}},45)}
+async function login(){if(!hasPw()){const n=$('pw').value.trim();if(n.length<4)return $('pe').textContent='Pehle apna naya password banao (kam se kam 4 akshar)';await setPw(n);}if(Date.now()<(+localStorage.getItem('khushi_ll')||0))return $('pe').textContent='Thodi der baad try karo';if(await pwOk($('pw').value.trim())){try{localStorage.setItem('khushi_lf',0)}catch(e){}$('wake').style.display='none';$('pw').value='';if(localStorage.getItem('khushi_rc'))startLoad();else openRecovery(startLoad)}else{try{const f=(+localStorage.getItem('khushi_lf')||0)+1;if(f>=5){localStorage.setItem('khushi_ll',Date.now()+30000);localStorage.setItem('khushi_lf',0);$('pe').textContent='Bahut galat try. 30 second ruko'}else{localStorage.setItem('khushi_lf',f);$('pe').textContent='Galat password, Veer. Dobara try karo.'}}catch(e){$('pe').textContent='Galat password, Veer. Dobara try karo.'}}}
+
+// ---- recovery (v1.7.0) ----
+async function hsh(v){v=String(v).trim().toLowerCase().replace(/[\s-]/g,'');try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('khushi:'+v));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of v)h=((h<<5)+h+c.charCodeAt(0))|0;return'f'+h}}
+function rcGen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(8);crypto.getRandomValues(a);let c='';a.forEach(x=>c+=A[x%A.length]);return c.slice(0,4)+'-'+c.slice(4)}
+let rcCb=null;
+function openRecovery(cb){rcCb=cb||null;$('rcv1').style.display='grid';$('rcv2').style.display='none';$('rc_a').value='';$('rc_skip').style.display='none';$('rcv').style.display='grid'}
+function rcClose(){$('rcv').style.display='none';const f=rcCb;rcCb=null;if(f)f()}
+$('rc_go').onclick=async()=>{const a=$('rc_a').value.trim();if(a.length<2){$('rc_a').placeholder='Jawab likho';return}const code=rcGen();try{localStorage.setItem('khushi_rc',await hsh(code));localStorage.setItem('khushi_sq',$('rc_q').value);localStorage.setItem('khushi_sa',await hsh(a))}catch(e){}$('rc_code').textContent=code;$('rcv1').style.display='none';$('rcv2').style.display='grid'};
+$('rc_copy').onclick=()=>{try{navigator.clipboard.writeText($('rc_code').textContent);$('rc_copy').textContent='COPIED ✔'}catch(e){}};
+$('rc_done').onclick=rcClose;$('rc_skip').onclick=rcClose;
+$('rc_new').onclick=()=>openRecovery(null);
+let fpTry=0,fpLock=+localStorage.getItem('khushi_fl')||0,fpOk=false;
+$('fp').onclick=()=>{const q=localStorage.getItem('khushi_sq');const st=$('pe');if(!localStorage.getItem('khushi_rc')){st.textContent=hasPw()?'Recovery abhi set nahi hai.':'Pehle naya password banao.';return}$('fp').style.display='none';$('fpb').style.display='grid';$('fp_q').textContent=q||'';st.textContent=''};
+$('fp_go').onclick=async()=>{const st=$('pe');if(!fpOk){if(Date.now()<fpLock)return st.textContent='Thodi der baad try karo';const c=$('fp_code').value.trim(),a=$('fp_ans').value.trim();let ok=false;if(c&&await hsh(c)===localStorage.getItem('khushi_rc'))ok=true;if(!ok&&a&&await hsh(a)===localStorage.getItem('khushi_sa'))ok=true;if(!ok){if(++fpTry>=5){fpLock=Date.now()+30000;try{localStorage.setItem('khushi_fl',fpLock)}catch(e){}fpTry=0;return st.textContent='Bahut galat try. 30 second ruko'}return st.textContent='Code ya jawab galat hai'}fpOk=true;$('fp_code').style.display=$('fp_ans').style.display=$('fp_q').style.display='none';$('fp_new').style.display='';$('fp_new').focus();$('fp_go').textContent='SAVE';st.textContent='Sahi hai! Ab naya password daalo'}else{const n=$('fp_new').value.trim();if(n.length<4)return st.textContent='Naya password kam se kam 4 akshar ka rakho';await setPw(n);fpOk=false;$('fp_new').value=$('fp_code').value=$('fp_ans').value='';$('fp_code').style.display=$('fp_ans').style.display=$('fp_q').style.display='';$('fp_new').style.display='none';$('fp_go').textContent='VERIFY';$('fpb').style.display='none';$('fp').style.display='';st.style.color='#7dff9a';st.textContent='Naya password save ho gaya ✔';setTimeout(()=>{st.style.color='#ff6b6b'},3000)}};
+
+// ---- v1.8.0 ----
+let chatOn=true;
+function chatUi(){const b=$('chatT');b.textContent=chatOn?'ON':'OFF';b.classList.toggle('ok',chatOn)}
+chatUi();$('chatT').onclick=()=>{chatOn=true;chatUi()};
+['pw','fp_new','rs_old','rs_new','pw_old','pw_new'].forEach(id=>{const i=$(id);if(!i)return;const w=document.createElement('span');w.className='pvw';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='pvb';b.textContent='👁';b.onclick=()=>{const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁'};w.appendChild(b);if(id==='pw'&&$('go'))w.appendChild($('go'));const sync=()=>{w.style.display=i.style.display==='none'?'none':'inline-block'};sync();new MutationObserver(sync).observe(i,{attributes:true,attributeFilter:['style']})});
+if(!hasPw()){$('pw').placeholder='NAYA PASSWORD BANAO'}
+window.PERM={cam:0,photo:0,video:0,music:0};
+document.querySelectorAll('#perm .pr button').forEach(b=>b.onclick=async()=>{const k=b.dataset.p,st=$('pst');
+if(k==='cam'){try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop());PERM.cam=1;b.textContent='ALLOWED ✔';b.classList.add('ok');st.textContent='Camera allow ho gaya. Chalu sirf bolne par hoga.'}catch(e){st.textContent='Camera allow nahi hua. Browser settings me allow karo.'}return}
+const acc={photo:'image/*',video:'video/*',music:'audio/*'}[k],i=document.createElement('input');i.type='file';i.accept=acc;i.multiple=true;i.onchange=async()=>{if(!i.files.length)return;PERM[k]=1;b.textContent='ALLOWED ✔';b.classList.add('ok');st.textContent=i.files.length+' file allow ki';try{for(const f of i.files)await dbx('add',{t:k,n:f.name,b:f})}catch(e){}try{renderMedia()}catch(e){}};i.click()});
+$('pgo').onclick=()=>$('perm').classList.remove('show');$('pbk').onclick=$('pgo').onclick;$('gear').onclick=()=>$('perm').classList.add('show');
+$('go').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
+// in-app update
+async function chkUpd(){if(!/^https?:/.test(location.protocol))return;try{const j=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER){$('upd').textContent='⬆ UPDATE '+j.v;$('upd').style.display='';if(window.upN!==j.v){window.upN=j.v;add('Veer, naya update aaya hai ('+j.v+'). Upar UPDATE button dabao.',false)}}}catch(e){}}
+$('upd').onclick=async()=>{$('upd').textContent='Updating…';try{(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister());(await caches.keys()).forEach(k=>caches.delete(k))}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),600)};
+chkUpd();setInterval(chkUpd,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="khushi-patch.js"></script>
+</body></html>

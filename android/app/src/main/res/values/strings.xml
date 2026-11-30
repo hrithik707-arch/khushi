@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Khushi AI</string>
+    <string name="title_activity_main">Khushi AI</string>
+    <string name="package_name">com.khushi.ai</string>
+    <string name="custom_url_scheme">com.khushi.ai</string>
+</resources>
